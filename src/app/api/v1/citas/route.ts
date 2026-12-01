@@ -11,7 +11,8 @@ export async function GET() {
     .from('citas')
     .select(
       'id,estado,inicio,fin,precio_centimos,paciente_nombre,vence_en,' +
-        'servicio:servicios(nombre,especialidad:especialidades(nombre)),centro:centros(nombre),sede:sedes(nombre,direccion)',
+        // citas no tiene FK directa a centros/sedes: se llega a través del servicio.
+        'servicio:servicios(nombre,especialidad:especialidades(nombre),centro:centros(nombre),sede:sedes(nombre,direccion))',
     )
     .eq('usuario_id', sesion.user.id)
     .order('inicio', { ascending: false })

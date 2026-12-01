@@ -10,8 +10,12 @@ type Fila = {
   inicio: string;
   precio_centimos: number;
   paciente_nombre: string;
-  servicio: { nombre: string; especialidad: { nombre: string } };
-  centro: { nombre: string };
+  servicio: {
+    nombre: string;
+    especialidad: { nombre: string };
+    centro: { nombre: string };
+    sede: { nombre: string; direccion: string | null };
+  };
 };
 
 export default function Page() {
@@ -54,7 +58,7 @@ export default function Page() {
                     <EstadoCitaInsignia estado={c.estado} />
                     <h3>{c.servicio.nombre}</h3>
                     <p>
-                      {c.centro.nombre} · {c.paciente_nombre}
+                      {c.servicio.centro.nombre} · {c.paciente_nombre}
                     </p>
                     <p className="apagado">{formatearFechaHora(c.inicio)}</p>
                   </div>
