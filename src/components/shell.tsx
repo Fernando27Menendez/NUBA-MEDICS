@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
-import { businessLogout } from '@/modules/auth/actions';
-import { AudienceSwitch } from './audience-switch';
+import { cerrarSesionNegocio } from '@/modules/autenticacion/acciones';
+import { SelectorPerfil } from './audience-switch';
 import { usePathname } from 'next/navigation';
 import {
   CalendarDays,
@@ -15,8 +15,8 @@ import {
   ChevronDown,
   PanelLeft,
 } from 'lucide-react';
-import { useCatalog } from '@/modules/catalog/provider';
-import { FIRST_BUSINESS } from '@/modules/catalog/first-business';
+import { usarCatalogo } from '@/modules/catalogo/proveedor';
+import { PRIMER_NEGOCIO } from '@/modules/catalogo/primer-negocio';
 import type { ReactNode } from 'react';
 const links = [
   { href: '/negocio', label: 'Agenda', icon: CalendarDays },
@@ -37,10 +37,10 @@ export function Shell({
   account,
 }: {
   children: ReactNode;
-  account: { email: string; role: string };
+  account: { email: string; rol: string };
 }) {
   const path = usePathname();
-  const { data } = useCatalog();
+  const { data } = usarCatalogo();
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -50,7 +50,7 @@ export function Shell({
             <Layers3 size={19} />
           </span>
           <div>
-            <strong>{data?.business.name ?? FIRST_BUSINESS.name}</strong>
+            <strong>{data?.negocio.nombre ?? PRIMER_NEGOCIO.nombre}</strong>
             <span>{data ? 'Catálogo conectado' : 'Alta en preparación'}</span>
           </div>
           <ChevronDown size={14} />
@@ -82,7 +82,7 @@ export function Shell({
           <div className="profile">
             <span className="avatar">RU</span>
             <div>
-              <strong>{account.role === 'owner' ? 'Propietario' : 'Encargado'}</strong>
+              <strong>{account.rol === 'propietario' ? 'Propietario' : 'Encargado'}</strong>
               <small style={{ overflowWrap: 'anywhere' }}>{account.email}</small>
             </div>
           </div>
@@ -100,8 +100,8 @@ export function Shell({
             <span className="sync">
               <Radio size={14} /> {data ? 'Catálogo conectado' : 'Conexión pendiente'}
             </span>
-            <AudienceSwitch business />
-            <form action={businessLogout}>
+            <SelectorPerfil negocio />
+            <form action={cerrarSesionNegocio}>
               <button className="button secondary small-button" type="submit">
                 Cerrar sesión
               </button>

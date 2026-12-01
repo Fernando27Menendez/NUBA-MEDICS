@@ -1,13 +1,13 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import type { Availability, Booking } from '@/modules/bookings/contracts';
+import type { Disponibilidad, Reserva } from '@/modules/reservas/contratos';
 import { weekDays } from './dates';
 
-export function useAgenda(resourceId: string, date: string, admin: boolean) {
+export function usarAgenda(recursoId: string, fecha: string, admin: boolean) {
   const [snapshot, setSnapshot] = useState<{
-    availability: Record<string, Availability>;
-    bookings: Booking[];
+    availability: Record<string, Disponibilidad>;
+    reservas: Reserva[];
   } | null>(null);
   const [error, setError] = useState('');
   const [live, setLive] = useState(false);
@@ -26,17 +26,17 @@ export function useAgenda(resourceId: string, date: string, admin: boolean) {
       const request = new AbortController();
       controller = request;
       try {
-        const days = weekDays(date);
+        const days = weekDays(fecha);
         const responses = await Promise.all([
           ...days.map((day) =>
-            fetch(`/api/v1/availability?resourceId=${resourceId}&date=${day}`, {
+            fetch(`/api/v1/disponibilidad?recursoId=${recursoId}&fecha=${day}`, {
               cache: 'no-store',
               signal: request.signal,
             }),
           ),
           ...(admin
             ? [
-                fetch(`/api/v1/bookings?date=${days[0]}&days=7`, {
+                fetch(`/api/v1/reservas?fecha=${days[0]}&days=7`, {
                   cache: 'no-store',
                   signal: request.signal,
                 }),
@@ -51,7 +51,7 @@ export function useAgenda(resourceId: string, date: string, admin: boolean) {
         if (!stopped && !request.signal.aborted) {
           setSnapshot({
             availability: Object.fromEntries(days.map((day, index) => [day, bodies[index].data])),
-            bookings: bodies[7]?.data ?? [],
+            reservas: bodies[7]?.data ?? [],
           });
           setError('');
         }
@@ -82,14 +82,14 @@ export function useAgenda(resourceId: string, date: string, admin: boolean) {
           })
         : null;
     const channel = db
-      ?.channel(`availability:${resourceId}`)
+      ?.channel(`availability:${recursoId}`)
       .on(
         'postgres_changes',
         {
           event: '*',
           schema: 'public',
-          table: 'availability_versions',
-          filter: `resource_id=eq.${resourceId}`,
+          table: 'versiones_disponibilidad',
+          filter: `recurso_id=eq.${recursoId}`,
         },
         schedule,
       )
@@ -108,6 +108,6 @@ export function useAgenda(resourceId: string, date: string, admin: boolean) {
       window.removeEventListener('online', schedule);
       if (db && channel) void db.removeChannel(channel);
     };
-  }, [resourceId, date, admin, revision]);
+  }, [recursoId, fecha, admin, revision]);
   return { snapshot, error, live, refresh };
 }

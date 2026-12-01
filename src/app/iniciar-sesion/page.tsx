@@ -1,4 +1,4 @@
-import { AccessPage } from '@/modules/auth/access-page';
+import { PaginaAcceso } from '@/modules/autenticacion/pagina-acceso';
 export default function Page() {
-  return <AccessPage />;
+  return <PaginaAcceso />;
 }

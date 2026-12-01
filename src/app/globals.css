@@ -665,12 +665,12 @@ select:focus-visible {
   border-bottom: 1px solid var(--line);
   min-height: 72px;
 }
-.slot-cell {
+.franja-cell {
   padding: 6px 8px;
   border-left: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
 }
-.slot {
+.franja {
   width: 100%;
   height: 100%;
   min-height: 58px;
@@ -679,48 +679,48 @@ select:focus-visible {
   border-radius: 6px;
   padding: 11px 12px;
 }
-.slot.free {
+.franja.free {
   border-color: var(--line);
   background: var(--green-bg);
   color: var(--green);
 }
-.slot.free:hover {
+.franja.free:hover {
   border-color: var(--green);
   color: var(--green);
   background: var(--green-bg);
 }
-.slot.held {
+.franja.held {
   background: var(--amber-bg);
   color: var(--amber);
   border-left: 3px solid var(--amber);
 }
-.slot.occupied {
+.franja.occupied {
   background: var(--red-bg);
   color: var(--red);
   border-left: 3px solid var(--red);
 }
-.slot.past {
+.franja.past {
   background: var(--surface-alt);
   color: var(--muted);
 }
-.slot-top {
+.franja-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 10px;
 }
-.slot-top strong {
+.franja-top strong {
   font-weight: 600;
   font-size: 11px;
 }
-.slot small {
+.franja small {
   display: block;
   font-size: 9px;
   opacity: 0.8;
   margin-top: 4px;
 }
-.slot-bottom {
+.franja-bottom {
   font-size: 8px;
   display: flex;
   align-items: center;
@@ -1066,7 +1066,7 @@ input::placeholder {
   color: var(--muted);
   margin-top: 7px;
 }
-.booking-summary {
+.reserva-summary {
   padding: 15px;
   background: var(--surface-alt);
   border: 1px solid var(--line);
@@ -1076,13 +1076,13 @@ input::placeholder {
   gap: 12px;
   margin-bottom: 24px;
 }
-.booking-summary > div {
+.reserva-summary > div {
   flex: 1;
 }
-.booking-summary strong {
+.reserva-summary strong {
   font-size: 12px;
 }
-.booking-summary p {
+.reserva-summary p {
   font-size: 10px;
   color: var(--muted);
   margin-top: 5px;
@@ -1320,7 +1320,7 @@ input::placeholder {
   border-radius: 9px;
   padding: 14px 20px;
 }
-.customer-booking {
+.customer-reserva {
   padding: 48px 0;
 }
 .section-heading {
@@ -1469,7 +1469,7 @@ input::placeholder {
   .calendar-scroll {
     max-height: 700px;
   }
-  .slot {
+  .franja {
     min-height: 65px;
   }
 }
@@ -1681,11 +1681,11 @@ input::placeholder {
   .modal-heading h2 {
     font-size: 19px;
   }
-  .booking-summary {
+  .reserva-summary {
     gap: 8px;
     padding: 12px;
   }
-  .booking-summary > .court-number {
+  .reserva-summary > .court-number {
     display: none;
   }
   .panel {
@@ -1780,10 +1780,10 @@ input::placeholder {
 .time-option small {
   font-size: 10px;
 }
-.slot-top {
+.franja-top {
   font-size: 12px;
 }
-.slot small {
+.franja small {
   font-size: 11px;
 }
 
@@ -2010,15 +2010,15 @@ input::placeholder {
   margin: 20px 0;
 }
 .agenda-controls label,
-.booking-form label {
+.reserva-form label {
   display: grid;
   gap: 8px;
   font-weight: 600;
 }
 .agenda-controls input,
 .agenda-controls select,
-.booking-form input,
-.booking-form select {
+.reserva-form input,
+.reserva-form select {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -2052,7 +2052,7 @@ input::placeholder {
   grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
   gap: 10px;
 }
-.real-slot {
+.real-franja {
   border: 1px solid currentColor;
   border-radius: 12px;
   min-height: 96px;
@@ -2061,32 +2061,32 @@ input::placeholder {
   gap: 6px;
   text-align: left;
 }
-.real-slot strong {
+.real-franja strong {
   font-size: 17px;
 }
-.real-slot span {
+.real-franja span {
   font-size: 13px;
 }
-.real-slot:disabled {
+.real-franja:disabled {
   cursor: default;
   opacity: 1;
 }
-.real-slot:not(:disabled):hover {
+.real-franja:not(:disabled):hover {
   box-shadow: 0 0 0 2px currentColor;
 }
-.slot-free {
+.franja-libre {
   background: var(--green-bg);
   color: var(--green);
 }
-.slot-pending {
+.franja-pendiente {
   background: var(--amber-bg);
   color: var(--amber);
 }
-.slot-occupied {
+.franja-ocupada {
   background: var(--red-bg);
   color: var(--red);
 }
-.slot-past {
+.franja-pasada {
   background: var(--surface-alt);
   color: var(--muted);
 }
@@ -2095,10 +2095,10 @@ input::placeholder {
   color: var(--muted);
   font-size: 13px;
 }
-.booking-list {
+.reserva-list {
   margin-top: 24px;
 }
-.booking-list article {
+.reserva-list article {
   display: flex;
   justify-content: space-between;
   gap: 20px;
@@ -2106,36 +2106,36 @@ input::placeholder {
   padding: 20px 0;
   border-bottom: 1px solid var(--line);
 }
-.booking-list p {
+.reserva-list p {
   font-size: 13px;
   overflow-wrap: anywhere;
 }
-.booking-form {
+.reserva-form {
   display: grid;
   gap: 18px;
 }
-.booking-form fieldset {
+.reserva-form fieldset {
   border: 0;
   padding: 0;
   margin: 0;
   display: grid;
   gap: 16px;
 }
-.booking-form p {
+.reserva-form p {
   font-size: 13px;
 }
 @media (max-width: 600px) {
-  .booking-list article {
+  .reserva-list article {
     flex-direction: column;
     align-items: stretch;
   }
   .real-slots {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .real-slot {
+  .real-franja {
     padding: 12px;
   }
-  .real-slot strong {
+  .real-franja strong {
     font-size: 14px;
   }
   .agenda-controls > label {
@@ -2253,7 +2253,7 @@ input::placeholder {
   color: var(--brand-dark);
   box-shadow: inset 0 3px var(--brand);
 }
-.week-slot {
+.week-franja {
   width: 100%;
   min-height: 34px;
   padding: 7px 3px;
@@ -2262,15 +2262,15 @@ input::placeholder {
   font-size: 12px;
   font-weight: 600;
 }
-.week-slot:disabled {
+.week-franja:disabled {
   cursor: default;
   opacity: 1;
 }
-.week-slot:not(:disabled):hover {
+.week-franja:not(:disabled):hover {
   border-color: currentColor;
   filter: brightness(0.95);
 }
-.closed-slot {
+.closed-franja {
   display: block;
   padding: 7px;
   color: var(--muted);
@@ -2293,19 +2293,19 @@ input::placeholder {
     width: 112px;
   }
 }
-.booking-actions {
+.reserva-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
 }
-.booking-form .payment-ack {
+.reserva-form .payment-ack {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   font-weight: 500;
   line-height: 1.6;
 }
-.booking-form .payment-ack input {
+.reserva-form .payment-ack input {
   width: 20px;
   height: 20px;
   flex-shrink: 0;
@@ -2335,12 +2335,12 @@ input::placeholder {
   width: 100%;
   font: inherit;
 }
-.business-directory {
+.negocio-directory {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 24px;
 }
-.business-directory article {
+.negocio-directory article {
   display: grid;
   gap: 18px;
   justify-items: start;
@@ -2376,7 +2376,7 @@ input::placeholder {
 }
 
 /* El atributo hidden debe prevalecer sobre el display del formulario. */
-.booking-form fieldset[hidden] {
+.reserva-form fieldset[hidden] {
   display: none;
 }
 .checkout-steps {

@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 // This adapter uses the caller's JWT and RLS, never a service-role key.
-export function serverDatabase(token?: string) {
+export function basePublica(token?: string) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;

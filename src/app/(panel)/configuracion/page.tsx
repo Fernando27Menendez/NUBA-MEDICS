@@ -1,4 +1,4 @@
-import { Settings } from '@/modules/catalog/settings';
+import { Configuracion } from '@/modules/catalogo/configuracion';
 export default function Page() {
-  return <Settings />;
+  return <Configuracion />;
 }

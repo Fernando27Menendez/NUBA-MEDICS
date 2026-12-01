@@ -27,9 +27,9 @@ test('removes legacy local data and exposes no simulated operations', async ({ p
 
 test('unconfigured database does not return a fake catalog', async ({ page, request }) => {
   test.skip(!!process.env.NEXT_PUBLIC_SUPABASE_URL, 'Requires an unconfigured environment');
-  const response = await request.get('/api/v1/catalog');
+  const response = await request.get('/api/v1/catalogo');
   expect(response.status()).toBe(503);
-  expect((await response.json()).error.code).toBe('NOT_CONFIGURED');
+  expect((await response.json()).error.code).toBe('SIN_CONFIGURAR');
   await page.goto('/negocios/a1000000-0000-4000-8000-000000000001');
   await expect(page.getByRole('heading', { name: 'Catálogo no disponible' }).first()).toBeVisible();
   await expect(page.getByRole('article')).toHaveCount(0);

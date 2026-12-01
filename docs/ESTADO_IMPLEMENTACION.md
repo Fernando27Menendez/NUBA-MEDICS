@@ -1,3 +1,5 @@
+> **Actualización 23/10/2026:** el código actual usa el modelo en español. Para nombres vigentes, migración y validación, consulta [Modelo en español](MODELO_EN_ESPANOL.md). Las referencias técnicas anteriores de este documento describen el historial o planes previos; no ejecutes SQL antiguo contra el esquema traducido.
+
 # Estado de implementación · 05/10/2026
 
 Marca provisional: **Reservania**. Actualizados interfaz, metadatos, paquete npm, documentos y variable `RESERVANIA_BUSINESS_ID`. Se mantiene la carpeta local existente para no romper el espacio de trabajo de VS Code. Se conserva únicamente la clave histórica del navegador para eliminar datos antiguos; no se vuelve a utilizar como almacenamiento.

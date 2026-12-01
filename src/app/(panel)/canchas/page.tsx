@@ -1,4 +1,4 @@
-import { Courts } from '@/modules/catalog/courts';
+import { Canchas } from '@/modules/catalogo/canchas';
 export default function Page() {
-  return <Courts />;
+  return <Canchas />;
 }

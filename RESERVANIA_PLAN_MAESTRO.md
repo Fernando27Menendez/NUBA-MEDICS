@@ -1,3 +1,5 @@
+> **Actualización 23/10/2026:** el código actual usa el modelo en español. Para nombres vigentes, migración y validación, consulta [Modelo en español](docs/MODELO_EN_ESPANOL.md). Las referencias técnicas anteriores de este documento describen el historial o planes previos; no ejecutes SQL antiguo contra el esquema traducido.
+
 # Reservania — Plan de producto, arquitectura y lanzamiento
 
 > **Alcance vigente · 04/10/2026:** web primero, sin bots ni simulaciones. Primer negocio: RINCONCITO UNVIERSITARIO, una sola cancha. El catálogo solo procede de Supabase; hasta conectar cada servicio se muestran estados pendientes. Alta manual y ubicación de datos en [guía Supabase](docs/GUIA_SUPABASE.md). El [estado de implementación](docs/ESTADO_IMPLEMENTACION.md) distingue el código actual del producto objetivo. Android/iOS quedan para después.

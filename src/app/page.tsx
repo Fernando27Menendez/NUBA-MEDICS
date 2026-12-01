@@ -1,4 +1,4 @@
-import { BusinessDirectory } from '@/modules/booking-web/business-directory';
+import { DirectorioNegocios } from '@/modules/reserva-web/directorio-negocios';
 export default function Page() {
-  return <BusinessDirectory />;
+  return <DirectorioNegocios />;
 }

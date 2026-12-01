@@ -1,20 +1,20 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { money } from '@/modules/bookings/domain';
-import { HoldCountdown } from '@/modules/booking-web/hold-countdown';
-import { CheckoutSteps } from '@/modules/booking-web/checkout-steps';
+import { formatearSoles } from '@/modules/reservas/dominio';
+import { ContadorAdelanto } from '@/modules/reserva-web/contador-adelanto';
+import { PasosReserva } from '@/modules/reserva-web/pasos-reserva';
 type Result = {
   id: string;
-  business: string;
-  resource: string;
-  status: string;
-  starts_at: string;
-  ends_at: string;
-  expires_at: string;
-  server_now?: string;
-  total_cents: number;
-  deposit_due_cents: number;
+  negocio: string;
+  recurso: string;
+  estado: string;
+  inicio: string;
+  fin: string;
+  vence_en: string;
+  hora_servidor?: string;
+  total_centimos: number;
+  adelanto_requerido_centimos: number;
 };
 export default function Page() {
   const [data, setData] = useState<Result | null>(null);
@@ -32,7 +32,7 @@ export default function Page() {
         return;
       }
       try {
-        const response = await fetch('/api/v1/guest-bookings', {
+        const response = await fetch('/api/v1/reservas-invitado', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ id, token }),
@@ -67,38 +67,38 @@ export default function Page() {
   return (
     <main className="guest-tracking panel">
       <Link href="/">← Ver negocios</Link>
-      <CheckoutSteps step={3} />
+      <PasosReserva step={3} />
       <h1>Adelanto de tu reserva</h1>
       {error && <p role="alert">{error}</p>}
       {!data && !error && <p>Cargando tu reserva…</p>}
       {data && (
         <>
-          <h2>{data.business}</h2>
-          <p>{data.resource}</p>
+          <h2>{data.negocio}</h2>
+          <p>{data.recurso}</p>
           <p>
-            {display(data.starts_at)} – {display(data.ends_at)}
+            {display(data.inicio)} – {display(data.fin)}
           </p>
           <strong>
             {
               (
                 {
-                  pending_deposit: 'Pendiente de adelanto',
-                  confirmed: 'Confirmada',
-                  expired: 'El plazo de reserva venció',
-                  cancelled: 'Cancelada',
+                  pendiente_adelanto: 'Pendiente de adelanto',
+                  confirmada: 'Confirmada',
+                  vencida: 'El plazo de reserva venció',
+                  cancelada: 'Cancelada',
                 } as Record<string, string>
-              )[data.status]
+              )[data.estado]
             }
           </strong>
           <p>
-            Total: {money(data.total_cents)} · Adelanto: {money(data.deposit_due_cents)}
+            Total: {formatearSoles(data.total_centimos)} · Adelanto: {formatearSoles(data.adelanto_requerido_centimos)}
           </p>
-          {data.status === 'pending_deposit' && (
+          {data.estado === 'pendiente_adelanto' && (
             <>
-              <HoldCountdown expiresAt={data.expires_at} serverNow={data.server_now} />
-              <h2>Completa el adelanto de {money(data.deposit_due_cents)}</h2>
+              <ContadorAdelanto venceEn={data.vence_en} horaServidor={data.hora_servidor} />
+              <h2>Completa el adelanto de {formatearSoles(data.adelanto_requerido_centimos)}</h2>
               <p>
-                El horario se guarda hasta {display(data.expires_at)}. Si el negocio no confirma el
+                El horario se guarda hasta {display(data.vence_en)}. Si el negocio no confirma el
                 adelanto antes de esa hora, se liberará.
               </p>
               <p>
@@ -108,10 +108,10 @@ export default function Page() {
               </p>
             </>
           )}
-          {data.status === 'confirmed' && (
+          {data.estado === 'confirmada' && (
             <p>
               Adelanto validado por el negocio. Saldo pendiente:{' '}
-              {money(data.total_cents - data.deposit_due_cents)}.
+              {formatearSoles(data.total_centimos - data.adelanto_requerido_centimos)}.
             </p>
           )}
           <p>

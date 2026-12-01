@@ -1,3 +1,5 @@
+> **Actualización 23/10/2026:** el código actual usa el modelo en español. Para nombres vigentes, migración y validación, consulta [Modelo en español](MODELO_EN_ESPANOL.md). Las referencias técnicas anteriores de este documento describen el historial o planes previos; no ejecutes SQL antiguo contra el esquema traducido.
+
 # Alta manual de RINCONCITO UNVIERSITARIO
 
 Actualizado: 05/10/2026. Una sola cancha. Conservamos el nombre exactamente como lo indicó el propietario.

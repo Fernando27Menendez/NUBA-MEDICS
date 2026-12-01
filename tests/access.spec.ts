@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-test('client and business navigation does not grant a session', async ({ page, request }) => {
-  expect((await request.get('/api/v1/bookings?date=2099-01-01')).status()).toBe(401);
+test('client and negocio navigation does not grant a session', async ({ page, request }) => {
+  expect((await request.get('/api/v1/reservas?fecha=2099-01-01')).status()).toBe(401);
   expect(
     (
-      await request.post('/api/v1/bookings', {
+      await request.post('/api/v1/reservas', {
         headers: { origin: 'https://untrusted.example' },
         data: {},
       })

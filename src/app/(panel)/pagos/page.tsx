@@ -1,4 +1,4 @@
-import { Reservations } from '@/modules/bookings/reservations';
+import { Reservations } from '@/modules/reservas/reservas';
 export default function Page() {
   return <Reservations payments />;
 }

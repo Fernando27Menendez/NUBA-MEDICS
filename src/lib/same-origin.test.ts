@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { isSameOrigin } from './same-origin';
 afterEach(() => vi.unstubAllEnvs());
 function request(origin?: string, host = '127.0.0.1:3000') {
-  return new Request('http://localhost:3000/api/v1/bookings', {
+  return new Request('http://localhost:3000/api/v1/reservas', {
     headers: { host, ...(origin ? { origin } : {}) },
   });
 }

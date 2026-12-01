@@ -1,22 +1,22 @@
 'use client';
 import { useState } from 'react';
-import { useCatalog, type Catalog } from '@/modules/catalog/provider';
-import { CatalogStatus } from '@/modules/catalog/status';
-import { limaToday, type Slot, type Booking } from '@/modules/bookings/contracts';
-import { money } from '@/modules/bookings/domain';
-import { CheckoutSteps } from '@/modules/booking-web/checkout-steps';
+import { usarCatalogo, type Catalogo } from '@/modules/catalogo/proveedor';
+import { EstadoCatalogo } from '@/modules/catalogo/status';
+import { hoyEnLima, type Franja, type Reserva } from '@/modules/reservas/contratos';
+import { formatearSoles } from '@/modules/reservas/dominio';
+import { PasosReserva } from '@/modules/reserva-web/pasos-reserva';
 import { Modal } from '@/components/ui';
-import { useAgenda } from './use-agenda';
+import { usarAgenda } from './use-agenda';
 import { addDays, mondayOf, weekDays, formatDay } from './dates';
 
 const labels = {
-  free: 'Libre',
-  pending: 'Pendiente de adelanto',
-  occupied: 'Ocupada',
-  past: 'Hora pasada',
+  libre: 'Libre',
+  pendiente: 'Pendiente de adelanto',
+  ocupada: 'Ocupada',
+  pasada: 'Hora pasada',
 };
 const sport = (value: string) =>
-  value === 'volleyball' ? 'Vóley' : value === 'football_5' ? 'Fútbol 5' : value;
+  value === 'voley' ? 'Vóley' : value === 'futbol_5' ? 'Fútbol 5' : value;
 const time = (value: string) =>
   new Intl.DateTimeFormat('es-PE', {
     timeZone: 'America/Lima',
@@ -24,13 +24,13 @@ const time = (value: string) =>
     minute: '2-digit',
     hour12: false,
   }).format(new Date(value));
-type Resource = Catalog['resources'][number];
+type Recurso = Catalogo['recursos'][number];
 
 export function Agenda({ admin = true }: { admin?: boolean }) {
-  const { data } = useCatalog();
-  const [date, setDate] = useState(limaToday);
-  const [resourceId, setResourceId] = useState('');
-  const resource = data?.resources.find((item) => item.id === resourceId) ?? data?.resources[0];
+  const { data } = usarCatalogo();
+  const [fecha, setDate] = useState(hoyEnLima);
+  const [recursoId, setResourceId] = useState('');
+  const recurso = data?.recursos.find((item) => item.id === recursoId) ?? data?.recursos[0];
   return (
     <section className="real-agenda">
       <div className="page-heading">
@@ -42,7 +42,7 @@ export function Agenda({ admin = true }: { admin?: boolean }) {
           <p>Hora de Perú · Vóley y fútbol comparten la misma cancha.</p>
         </div>
       </div>
-      <CatalogStatus />
+      <EstadoCatalogo />
       {data && (
         <>
           <div className="agenda-controls">
@@ -51,14 +51,14 @@ export function Agenda({ admin = true }: { admin?: boolean }) {
                 type="button"
                 className="button secondary small-button"
                 aria-label="Semana anterior"
-                onClick={() => setDate(addDays(date, -7))}
+                onClick={() => setDate(addDays(fecha, -7))}
               >
                 ←
               </button>
               <button
                 type="button"
                 className="button secondary small-button"
-                onClick={() => setDate(limaToday())}
+                onClick={() => setDate(hoyEnLima())}
               >
                 Hoy
               </button>
@@ -66,7 +66,7 @@ export function Agenda({ admin = true }: { admin?: boolean }) {
                 type="button"
                 className="button secondary small-button"
                 aria-label="Semana siguiente"
-                onClick={() => setDate(addDays(date, 7))}
+                onClick={() => setDate(addDays(fecha, 7))}
               >
                 →
               </button>
@@ -76,7 +76,7 @@ export function Agenda({ admin = true }: { admin?: boolean }) {
               <input
                 aria-label="Fecha de la agenda"
                 type="date"
-                value={date}
+                value={fecha}
                 onChange={(event) => {
                   if (event.target.value) setDate(event.target.value);
                 }}
@@ -85,22 +85,22 @@ export function Agenda({ admin = true }: { admin?: boolean }) {
             <label>
               Cancha
               <select
-                value={resource?.id ?? ''}
+                value={recurso?.id ?? ''}
                 onChange={(event) => setResourceId(event.target.value)}
               >
-                {data.resources.map((item) => (
+                {data.recursos.map((item) => (
                   <option value={item.id} key={item.id}>
-                    {item.name}
+                    {item.nombre}
                   </option>
                 ))}
               </select>
             </label>
           </div>
-          {resource ? (
-            <DayAgenda
-              key={`${resource.id}:${mondayOf(date)}`}
-              resource={resource}
-              date={date}
+          {recurso ? (
+            <AgendaDia
+              key={`${recurso.id}:${mondayOf(fecha)}`}
+              recurso={recurso}
+              fecha={fecha}
               admin={admin}
               onDateChange={setDate}
             />
@@ -113,52 +113,52 @@ export function Agenda({ admin = true }: { admin?: boolean }) {
   );
 }
 
-function DayAgenda({
-  resource,
-  date,
+function AgendaDia({
+  recurso,
+  fecha,
   admin,
   onDateChange,
 }: {
-  resource: Resource;
-  date: string;
+  recurso: Recurso;
+  fecha: string;
   admin: boolean;
-  onDateChange: (date: string) => void;
+  onDateChange: (fecha: string) => void;
 }) {
-  const { snapshot, error, live, refresh } = useAgenda(resource.id, mondayOf(date), admin);
-  const [selected, setSelected] = useState<{ slot: Slot; date: string } | null>(null);
-  const [cancel, setCancel] = useState<Booking | null>(null);
-  const [payment, setPayment] = useState<Booking | null>(null);
+  const { snapshot, error, live, refresh } = usarAgenda(recurso.id, mondayOf(fecha), admin);
+  const [selected, setSelected] = useState<{ franja: Franja; fecha: string } | null>(null);
+  const [cancel, setCancel] = useState<Reserva | null>(null);
+  const [payment, setPayment] = useState<Reserva | null>(null);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
-  const days = weekDays(date);
-  const slots = snapshot?.availability[selected?.date ?? date]?.slots ?? [];
-  const hours = [
+  const days = weekDays(fecha);
+  const franjas = snapshot?.availability[selected?.fecha ?? fecha]?.franjas ?? [];
+  const horas = [
     ...new Set(
       Object.values(snapshot?.availability ?? {}).flatMap((day) =>
-        day.slots.map((slot) => slot.hour),
+        day.franjas.map((franja) => franja.hora),
       ),
     ),
   ].sort((a, b) => a - b);
-  const bookings =
-    snapshot?.bookings.filter(
+  const reservas =
+    snapshot?.reservas.filter(
       (item) =>
-        item.resource_id === resource.id &&
-        item.starts_at >= new Date(`${date}T00:00:00-05:00`).toISOString() &&
-        item.starts_at < new Date(`${addDays(date, 1)}T00:00:00-05:00`).toISOString(),
+        item.recurso_id === recurso.id &&
+        item.inicio >= new Date(`${fecha}T00:00:00-05:00`).toISOString() &&
+        item.inicio < new Date(`${addDays(fecha, 1)}T00:00:00-05:00`).toISOString(),
     ) ?? [];
   const start = selected
-    ? slots.findIndex((item) => item.starts_at === selected.slot.starts_at)
+    ? franjas.findIndex((item) => item.inicio === selected.franja.inicio)
     : -1;
   let maxHours = 0;
   if (start >= 0)
-    for (let index = start; index < slots.length && slots[index].state === 'free'; index++)
+    for (let index = start; index < franjas.length && franjas[index].estado === 'libre'; index++)
       maxHours++;
   async function cancelBooking() {
     if (!cancel) return;
     setBusy(true);
     setMessage('');
     try {
-      const response = await fetch('/api/v1/bookings', {
+      const response = await fetch('/api/v1/reservas', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: cancel.id }),
@@ -182,13 +182,13 @@ function DayAgenda({
             SEMANA DEL {formatDay(days[0], { day: 'numeric', month: 'long' })} AL{' '}
             {formatDay(days[6], { day: 'numeric', month: 'long', year: 'numeric' })}
           </span>
-          <h2>{resource.name}</h2>
+          <h2>{recurso.nombre}</h2>
         </div>
         <p aria-live="polite">
           Día seleccionado
           <br />
           <strong>
-            {formatDay(date, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
+            {formatDay(fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}
           </strong>
         </p>
       </div>
@@ -210,11 +210,11 @@ function DayAgenda({
       ) : (
         <>
           <div className="agenda-legend">
-            <span className="slot-free">Libre</span>
-            <span className="slot-pending">Pendiente de adelanto</span>
-            <span className="slot-occupied">Ocupada</span>
+            <span className="franja-free">Libre</span>
+            <span className="franja-pending">Pendiente de adelanto</span>
+            <span className="franja-occupied">Ocupada</span>
           </div>
-          {!hours.length ? (
+          {!horas.length ? (
             <p className="panel">El local no tiene horarios de atención esta semana.</p>
           ) : (
             <div
@@ -224,54 +224,54 @@ function DayAgenda({
               tabIndex={0}
             >
               <table className="week-table">
-                <caption>Horario semanal de {resource.name} · Hora de Perú</caption>
+                <caption>Horario semanal de {recurso.nombre} · Hora de Perú</caption>
                 <thead>
                   <tr>
                     <th scope="col">Horas</th>
                     {days.map((day) => (
-                      <th scope="col" key={day} className={day === date ? 'selected-day' : ''}>
+                      <th scope="col" key={day} className={day === fecha ? 'selected-day' : ''}>
                         <button
                           type="button"
-                          aria-pressed={day === date}
+                          aria-pressed={day === fecha}
                           onClick={() => onDateChange(day)}
                           aria-label={`Ver ${formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}`}
                         >
                           <span>{formatDay(day, { weekday: 'long' })}</span>
                           <strong>{formatDay(day, { day: '2-digit', month: '2-digit' })}</strong>
-                          {day === limaToday() && <small>Hoy</small>}
+                          {day === hoyEnLima() && <small>Hoy</small>}
                         </button>
                       </th>
                     ))}
                   </tr>
                 </thead>
                 <tbody>
-                  {hours.map((hour) => (
+                  {horas.map((hour) => (
                     <tr key={hour}>
                       <th scope="row">
                         {String(hour).padStart(2, '0')}:00 – {String(hour + 1).padStart(2, '0')}:00
                       </th>
                       {days.map((day) => {
-                        const slot = snapshot.availability[day]?.slots.find(
-                          (item) => item.hour === hour,
+                        const franja = snapshot.availability[day]?.franjas.find(
+                          (item) => item.hora === hour,
                         );
                         return (
-                          <td key={day} className={day === date ? 'selected-day' : ''}>
-                            {slot ? (
+                          <td key={day} className={day === fecha ? 'selected-day' : ''}>
+                            {franja ? (
                               <button
                                 type="button"
-                                className={`week-slot slot-${slot.state}`}
-                                disabled={slot.state !== 'free'}
-                                aria-label={`${formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${time(slot.starts_at)} a ${time(slot.ends_at)}, ${labels[slot.state]}`}
+                                className={`week-franja franja-${franja.estado}`}
+                                disabled={franja.estado !== 'libre'}
+                                aria-label={`${formatDay(day, { weekday: 'long', day: 'numeric', month: 'long' })}, ${time(franja.inicio)} a ${time(franja.fin)}, ${labels[franja.estado]}`}
                                 onClick={() => {
                                   onDateChange(day);
                                   setMessage('');
-                                  setSelected({ slot, date: day });
+                                  setSelected({ franja, fecha: day });
                                 }}
                               >
-                                {slot.state === 'pending' ? 'Pendiente' : labels[slot.state]}
+                                {franja.estado === 'pendiente' ? 'Pendiente' : labels[franja.estado]}
                               </button>
                             ) : (
-                              <span className="closed-slot">Cerrado</span>
+                              <span className="closed-franja">Cerrado</span>
                             )}
                           </td>
                         );
@@ -288,53 +288,53 @@ function DayAgenda({
               : 'Elige una hora libre y reserva sin cuenta. Tendrás hasta 15 minutos para coordinar la confirmación con el negocio. No se procesan pagos desde esta web.'}
           </p>
           {admin && (
-            <section className="panel booking-list">
-              <h2>Reservas del {formatDay(date, { day: 'numeric', month: 'long' })}</h2>
-              {!bookings.length ? (
+            <section className="panel reserva-list">
+              <h2>Reservas del {formatDay(fecha, { day: 'numeric', month: 'long' })}</h2>
+              {!reservas.length ? (
                 <p>No hay reservas registradas para esta cancha y fecha.</p>
               ) : (
-                bookings.map((booking) => (
-                  <article key={booking.id}>
+                reservas.map((reserva) => (
+                  <article key={reserva.id}>
                     <div>
                       <strong>
-                        {time(booking.starts_at)} – {time(booking.ends_at)} ·{' '}
-                        {booking.customer_name}
+                        {time(reserva.inicio)} – {time(reserva.fin)} ·{' '}
+                        {reserva.nombre_cliente}
                       </strong>
                       <p>
-                        {sport(booking.modality)} · {booking.customer_phone}
+                        {sport(reserva.modalidad)} · {reserva.telefono_cliente}
                       </p>
-                      {booking.booking_payments && (
+                      {reserva.adelantos_verificados && (
                         <p>
-                          Adelanto validado: {money(booking.booking_payments.amount_cents)} ·{' '}
-                          {booking.booking_payments.method === 'cash'
+                          Adelanto validado: {formatearSoles(reserva.adelantos_verificados.importe_centimos)} ·{' '}
+                          {reserva.adelantos_verificados.medio === 'efectivo'
                             ? 'Efectivo'
-                            : booking.booking_payments.method === 'card'
+                            : reserva.adelantos_verificados.medio === 'tarjeta'
                               ? 'Tarjeta'
-                              : booking.booking_payments.method === 'transfer'
+                              : reserva.adelantos_verificados.medio === 'transferencia'
                                 ? 'Transferencia'
                                 : 'Yape'}{' '}
                           · Saldo por cobrar:{' '}
-                          {money(booking.total_cents - booking.booking_payments.amount_cents)}
+                          {formatearSoles(reserva.total_centimos - reserva.adelantos_verificados.importe_centimos)}
                         </p>
                       )}
                       <p>
-                        {booking.status === 'expired'
+                        {reserva.estado === 'vencida'
                           ? 'Vencida'
-                          : booking.status === 'cancelled'
+                          : reserva.estado === 'cancelada'
                             ? 'Cancelada'
-                            : booking.status === 'confirmed'
+                            : reserva.estado === 'confirmada'
                               ? 'Confirmada'
                               : 'Pendiente de adelanto'}{' '}
-                        · Total {money(booking.total_cents)} · Adelanto requerido{' '}
-                        {money(booking.deposit_due_cents)}
+                        · Total {formatearSoles(reserva.total_centimos)} · Adelanto requerido{' '}
+                        {formatearSoles(reserva.adelanto_requerido_centimos)}
                       </p>
                     </div>
-                    {booking.status === 'pending_deposit' && (
-                      <div className="booking-actions">
+                    {reserva.estado === 'pendiente_adelanto' && (
+                      <div className="reserva-actions">
                         <button
                           type="button"
                           className="button primary small-button"
-                          onClick={() => setPayment(booking)}
+                          onClick={() => setPayment(reserva)}
                         >
                           Validar adelanto
                         </button>
@@ -342,7 +342,7 @@ function DayAgenda({
                           className="button secondary small-button"
                           onClick={() => {
                             setMessage('');
-                            setCancel(booking);
+                            setCancel(reserva);
                           }}
                         >
                           Cancelar reserva
@@ -357,11 +357,11 @@ function DayAgenda({
         </>
       )}
       {selected && (
-        <BookingForm
-          resource={resource}
+        <FormularioReserva
+          recurso={recurso}
           guest={!admin}
-          date={selected.date}
-          slot={selected.slot}
+          fecha={selected.fecha}
+          franja={selected.franja}
           maxHours={maxHours}
           available={!!snapshot && !error}
           onClose={() => setSelected(null)}
@@ -373,8 +373,8 @@ function DayAgenda({
         />
       )}
       {payment && (
-        <DepositForm
-          booking={payment}
+        <FormularioAdelanto
+          reserva={payment}
           onClose={() => setPayment(null)}
           onSaved={() => {
             setPayment(null);
@@ -392,7 +392,7 @@ function DayAgenda({
         description="Esta acción libera el horario de la reserva pendiente de adelanto."
       >
         <p>
-          {cancel?.customer_name} · {cancel && time(cancel.starts_at)}
+          {cancel?.nombre_cliente} · {cancel && time(cancel.inicio)}
         </p>
         <p role="status">{message}</p>
         <button type="button" className="button primary" disabled={busy} onClick={cancelBooking}>
@@ -403,16 +403,16 @@ function DayAgenda({
   );
 }
 
-function DepositForm({
-  booking,
+function FormularioAdelanto({
+  reserva,
   onClose,
   onSaved,
 }: {
-  booking: Booking;
+  reserva: Reserva;
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const [method, setMethod] = useState('yape');
+  const [medio, asignarMedio] = useState('yape');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState<Record<string, unknown> | null>(null);
@@ -420,18 +420,18 @@ function DepositForm({
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const payload = retry ?? {
-      id: booking.id,
-      action: 'verify_deposit',
-      method,
-      reference: form.get('reference') ?? '',
-      verified: form.get('verified') === 'on',
-      requestId: crypto.randomUUID(),
+      id: reserva.id,
+      accion: 'validar_adelanto',
+      medio,
+      referencia: form.get('referencia') ?? '',
+      verificado: form.get('verificado') === 'on',
+      solicitudId: crypto.randomUUID(),
     };
     setBusy(true);
     setError('');
     setRetry(payload);
     try {
-      const response = await fetch('/api/v1/bookings', {
+      const response = await fetch('/api/v1/reservas', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -459,38 +459,38 @@ function DepositForm({
         if (!busy) onClose();
       }}
       title="Validar adelanto"
-      description={`${booking.customer_name} · ${time(booking.starts_at)} – ${time(booking.ends_at)}`}
+      description={`${reserva.nombre_cliente} · ${time(reserva.inicio)} – ${time(reserva.fin)}`}
     >
-      <form className="booking-form" onSubmit={submit}>
+      <form className="reserva-form" onSubmit={submit}>
         <p>
-          Adelanto recibido: <strong>{money(booking.deposit_due_cents)}</strong>
+          Adelanto recibido: <strong>{formatearSoles(reserva.adelanto_requerido_centimos)}</strong>
         </p>
         <p>
           Saldo después del adelanto:{' '}
-          <strong>{money(booking.total_cents - booking.deposit_due_cents)}</strong>
+          <strong>{formatearSoles(reserva.total_centimos - reserva.adelanto_requerido_centimos)}</strong>
         </p>
         <fieldset disabled={busy || !!retry}>
           <label>
             Medio de pago
-            <select value={method} onChange={(event) => setMethod(event.target.value)}>
+            <select value={medio} onChange={(event) => asignarMedio(event.target.value)}>
               <option value="yape">Yape</option>
-              <option value="cash">Efectivo</option>
-              <option value="transfer">Transferencia</option>
-              <option value="card">Tarjeta (cobro externo)</option>
+              <option value="efectivo">Efectivo</option>
+              <option value="transferencia">Transferencia</option>
+              <option value="tarjeta">Tarjeta (cobro externo)</option>
             </select>
           </label>
           <label>
-            {method === 'cash' ? 'Referencia (opcional)' : 'Número de operación o referencia'}
+            {medio === 'efectivo' ? 'Referencia (opcional)' : 'Número de operación o referencia'}
             <input
-              name="reference"
-              required={method !== 'cash'}
+              name="referencia"
+              required={medio !== 'efectivo'}
               maxLength={120}
               autoComplete="off"
             />
           </label>
           <label className="payment-ack">
-            <input type="checkbox" name="verified" required />
-            He comprobado que recibimos {money(booking.deposit_due_cents)} para esta reserva.
+            <input type="checkbox" name="verificado" required />
+            He comprobado que recibimos {formatearSoles(reserva.adelanto_requerido_centimos)} para esta reserva.
           </label>
         </fieldset>
         <p>
@@ -513,27 +513,27 @@ function DepositForm({
   );
 }
 
-function BookingForm({
+function FormularioReserva({
   guest = false,
-  resource,
-  date,
-  slot,
+  recurso,
+  fecha,
+  franja,
   maxHours,
   available,
   onClose,
   onSaved,
 }: {
-  resource: Resource;
+  recurso: Recurso;
   guest?: boolean;
-  date: string;
-  slot: Slot;
+  fecha: string;
+  franja: Franja;
   maxHours: number;
   available: boolean;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [step, setStep] = useState<1 | 2>(1);
-  const [hours, setHours] = useState(1);
+  const [horas, setHours] = useState(1);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState<Record<string, unknown> | null>(null);
@@ -545,25 +545,25 @@ function BookingForm({
     }
     const form = new FormData(event.currentTarget);
     const payload = retry ?? {
-      resourceId: resource.id,
-      date,
-      startHour: slot.hour,
-      hours,
-      modality: form.get('modality'),
-      customerName: form.get('customerName'),
-      customerPhone: form.get('customerPhone'),
+      recursoId: recurso.id,
+      fecha,
+      horaInicio: franja.hora,
+      horas,
+      modalidad: form.get('modalidad'),
+      nombreCliente: form.get('nombreCliente'),
+      telefonoCliente: form.get('telefonoCliente'),
       ...(guest
         ? {
             token:
               crypto.randomUUID().replaceAll('-', '') + crypto.randomUUID().replaceAll('-', ''),
           }
-        : { requestId: crypto.randomUUID() }),
+        : { solicitudId: crypto.randomUUID() }),
     };
     setBusy(true);
     setError('');
     setRetry(payload);
     try {
-      const response = await fetch(guest ? '/api/v1/guest-bookings' : '/api/v1/bookings', {
+      const response = await fetch(guest ? '/api/v1/reservas-invitado' : '/api/v1/reservas', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -588,8 +588,8 @@ function BookingForm({
       setBusy(false);
     }
   }
-  const total = (resource.hourly_price_cents ?? 0) * hours;
-  const deposit = resource.deposit_fixed_cents ?? (resource.deposit_per_hour_cents ?? 0) * hours;
+  const total = (recurso.precio_hora_centimos ?? 0) * horas;
+  const deposit = recurso.adelanto_fijo_centimos ?? (recurso.adelanto_hora_centimos ?? 0) * horas;
   return (
     <Modal
       open
@@ -597,15 +597,15 @@ function BookingForm({
         if (!busy) onClose();
       }}
       title={guest ? 'Reservar sin cuenta' : 'Registrar reserva'}
-      description={`${resource.name} · ${date} · Desde ${time(slot.starts_at)}`}
+      description={`${recurso.nombre} · ${fecha} · Desde ${time(franja.inicio)}`}
     >
-      {guest && <CheckoutSteps step={step} />}
-      <form className="booking-form" onSubmit={submit}>
+      {guest && <PasosReserva step={step} />}
+      <form className="reserva-form" onSubmit={submit}>
         <fieldset disabled={busy || !!retry} hidden={guest && step !== 1}>
           <label>
             Nombre del cliente
             <input
-              name="customerName"
+              name="nombreCliente"
               autoComplete={guest ? 'name' : 'off'}
               required
               minLength={2}
@@ -615,7 +615,7 @@ function BookingForm({
           <label>
             Teléfono de contacto
             <input
-              name="customerPhone"
+              name="telefonoCliente"
               type="tel"
               autoComplete={guest ? 'tel' : 'off'}
               required
@@ -627,8 +627,8 @@ function BookingForm({
         <fieldset disabled={busy || !!retry} hidden={guest && step !== 2}>
           <label>
             Modalidad
-            <select name="modality" required>
-              {resource.modalities?.map((value) => (
+            <select name="modalidad" required>
+              {recurso.modalidades?.map((value) => (
                 <option key={value} value={value}>
                   {sport(value)}
                 </option>
@@ -637,8 +637,8 @@ function BookingForm({
           </label>
           <label>
             Duración
-            <select value={hours} onChange={(event) => setHours(Number(event.target.value))}>
-              {Array.from({ length: Math.max(maxHours, hours) }, (_, index) => index + 1).map(
+            <select value={horas} onChange={(event) => setHours(Number(event.target.value))}>
+              {Array.from({ length: Math.max(maxHours, horas) }, (_, index) => index + 1).map(
                 (value) => (
                   <option key={value} value={value} disabled={value > maxHours}>
                     {value} {value === 1 ? 'hora' : 'horas'}
@@ -650,8 +650,8 @@ function BookingForm({
         </fieldset>
         {(!guest || step === 2) && (
           <p>
-            Total: <strong>{money(total)}</strong> · Adelanto requerido:{' '}
-            <strong>{money(deposit)}</strong>
+            Total: <strong>{formatearSoles(total)}</strong> · Adelanto requerido:{' '}
+            <strong>{formatearSoles(deposit)}</strong>
           </p>
         )}
         <p>
@@ -662,7 +662,7 @@ function BookingForm({
         {retry && (
           <p>Si la conexión falló, reintenta esta misma solicitud para evitar duplicarla.</p>
         )}
-        {(!available || maxHours < hours) && !retry && (
+        {(!available || maxHours < horas) && !retry && (
           <p role="alert">
             La disponibilidad cambió o no se puede verificar. Actualiza la agenda antes de reservar.
           </p>
@@ -676,7 +676,7 @@ function BookingForm({
         <button
           type="submit"
           className="button primary"
-          disabled={busy || (!retry && (!available || maxHours < hours))}
+          disabled={busy || (!retry && (!available || maxHours < horas))}
         >
           {busy
             ? guest

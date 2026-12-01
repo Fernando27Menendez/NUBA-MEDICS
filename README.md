@@ -1,3 +1,5 @@
+> **Actualización 23/10/2026:** el código actual usa el modelo en español. Para nombres vigentes, migración y validación, consulta [Modelo en español](docs/MODELO_EN_ESPANOL.md). Las referencias técnicas anteriores de este documento describen el historial o planes previos; no ejecutes SQL antiguo contra el esquema traducido.
+
 # Reservania · Web con datos reales
 
 Primer negocio: **RINCONCITO UNVIERSITARIO**, una sola cancha. Sin simulaciones, reservas locales ni bots.

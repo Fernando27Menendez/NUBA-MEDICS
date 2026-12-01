@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { businessMembership } from '@/modules/auth/membership';
+import { membresiaNegocio } from '@/modules/autenticacion/membresia';
 
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -35,7 +35,7 @@ export async function proxy(request: NextRequest) {
       data: { user },
       error,
     } = await db.auth.getUser();
-    if (!login && (error || !user || !(await businessMembership(db, user.id)))) return denied();
+    if (!login && (error || !user || !(await membresiaNegocio(db, user.id)))) return denied();
   } catch {
     if (!login) return denied();
   }

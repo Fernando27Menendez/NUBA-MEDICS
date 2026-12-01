@@ -1,29 +1,29 @@
 import { Shell } from '@/components/shell';
-import { CatalogProvider } from '@/modules/catalog/provider';
+import { ProveedorCatalogo } from '@/modules/catalogo/proveedor';
 import { redirect } from 'next/navigation';
-import { authDatabase } from '@/lib/supabase/auth-server';
-import { businessMembership } from '@/modules/auth/membership';
+import { baseAutenticada } from '@/lib/supabase/auth-server';
+import { membresiaNegocio } from '@/modules/autenticacion/membresia';
 export const dynamic = 'force-dynamic';
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   let account;
   try {
-    const db = await authDatabase();
+    const db = await baseAutenticada();
     const {
       data: { user },
       error,
     } = await db.auth.getUser();
     if (!error && user) {
-      const member = await businessMembership(db, user.id);
+      const member = await membresiaNegocio(db, user.id);
       if (member)
-        account = { email: user.email ?? 'Cuenta de negocio', role: member.role as string };
+        account = { email: user.email ?? 'Cuenta de negocio', rol: member.rol as string };
     }
   } catch {
-    /* Fail closed when identity or membership cannot be verified. */
+    /* Fail closed when identity or membership cannot be verificado. */
   }
   if (!account) redirect('/negocio/login');
   return (
-    <CatalogProvider>
+    <ProveedorCatalogo>
       <Shell account={account}>{children}</Shell>
-    </CatalogProvider>
+    </ProveedorCatalogo>
   );
 }
