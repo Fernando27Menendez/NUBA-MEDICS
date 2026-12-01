@@ -1,28 +1,57 @@
-> **Actualización 23/10/2026:** el código actual usa el modelo en español. Para nombres vigentes, migración y validación, consulta [Modelo en español](docs/MODELO_EN_ESPANOL.md). Las referencias técnicas anteriores de este documento describen el historial o planes previos; no ejecutes SQL antiguo contra el esquema traducido.
+# NUBA MEDICS
 
-# Reservania · Web con datos reales
+Web app para **comparar servicios de salud, elegir un horario, reservar y pagar la cita** en centros de salud
+de Puno. Next.js + Supabase (PostgreSQL con RLS) + Niubiz (Botón de pago web).
 
-Primer negocio: **RINCONCITO UNVIERSITARIO**, una sola cancha. Sin simulaciones, reservas locales ni bots.
+El alcance y las reglas del MVP están en [docs/MVP_NUBA.md](docs/MVP_NUBA.md).
 
-## Ejecutar
+## Puesta en marcha
 
-Requiere Node.js 24 y npm.
+1. **Base de datos.** En Supabase → SQL Editor, ejecuta una sola vez
+   [`supabase/nuba_esquema_completo.sql`](supabase/nuba_esquema_completo.sql) (crea 12 tablas con RLS y el
+   catálogo de especialidades).
+2. **Datos de prueba (opcional).** Ejecuta [`supabase/datos_prueba.sql`](supabase/datos_prueba.sql): un centro
+   ficticio con dos servicios y horarios. Solo para desarrollo.
+3. **Variables.** Copia `.env.example` a `.env.local` y completa las claves de Supabase y Niubiz.
+4. **Instalar y ejecutar:**
 
-```powershell
-npm.cmd ci
-npm.cmd run dev
+   ```bash
+   npm ci
+   npm run dev        # http://127.0.0.1:3000
+   ```
+
+5. **Cuenta de un centro.** Crea el usuario en Supabase → Authentication y vincúlalo en SQL Editor:
+
+   ```sql
+   insert into public.miembros_centro (centro_id, usuario_id, rol)
+   values ('<uuid del centro>', '<uuid del usuario>', 'administrador');
+   ```
+
+   Ingresa en `/centro/acceso`.
+
+## Pagos de prueba con Niubiz
+
+Con `NIUBIZ_ENTORNO=sandbox` usa el comercio y las credenciales de prueba publicados por Niubiz en
+«Data para pruebas» (desarrolladores.niubiz.com.pe) y sus tarjetas de prueba. Ejemplo publicado: Visa
+`4551 7081 6176 8059`, 07/2028, CVV 111 (aprobada). Las tarjetas con fecha vencida de esa página ya no sirven.
+
+## Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm test` | Pruebas: base de datos en PGlite (en memoria), Niubiz simulado y acceso |
+| `npm run typecheck` | Comprobación de tipos |
+| `npm run build` | Compilación de producción |
+
+## Estructura
+
 ```
-
-Abrir http://127.0.0.1:3000. El catálogo y la disponibilidad se consultan en Supabase; si falla, se muestra un error sin datos ficticios. El panel requiere login y membresía de negocio. La agenda manual requiere la nueva migración de reservas; los cobros y el autoservicio de clientes siguen pendientes.
-
-## Alta del negocio
-
-Seguir [la guía de Supabase](docs/GUIA_SUPABASE.md) en el orden indicado. Para el proyecto ya conectado, el siguiente paso es [aplicar la migración de agenda](docs/AGENDA_REAL.md). No repetir migraciones anteriores. El seed inserta únicamente negocio, local y una cancha en borrador.
-
-La base es PostgreSQL en Supabase, esquema `public`. El catálogo, la membresía y los horarios están conectados; las nuevas tablas `bookings` y `availability_versions` se crean al aplicar la migración de agenda. El navegador no guarda reservas locales.
-
-- [Dónde entra cada dato y cómo cargarlo](docs/GUIA_SUPABASE.md).
-- [Arquitectura modular](docs/MODULOS.md).
-- [Estado y pendientes reales](docs/ESTADO_IMPLEMENTACION.md).
-
-Verificar con `npm.cmd run typecheck`, `npm.cmd test`, `npm.cmd run test:e2e` y `npm.cmd run build`. Las pruebas de navegador requieren Edge en Windows. Las pruebas usan entradas técnicas aisladas; no cargan datos en la aplicación ni en Supabase.
+supabase/                 Esquema y datos de prueba (SQL)
+src/app/(publico)/        Búsqueda, servicio, mis citas, perfil, acceso
+src/app/panel/            Panel del centro: agenda y liquidación
+src/app/api/v1/           API: catálogo, disponibilidad, citas, perfil, pagos, panel
+src/modules/citas/        Contratos, directorio, página de servicio, detalle de cita
+src/modules/pagos/        Integración Niubiz (servidor) y botón de pago (cliente)
+src/modules/autenticacion Inicio de sesión y registro
+```

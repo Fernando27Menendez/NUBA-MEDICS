@@ -11,7 +11,7 @@ export function ThemeToggle() {
     const sync = () => {
       let saved: string | null = null;
       try {
-        saved = localStorage.getItem('reservania-theme');
+        saved = localStorage.getItem('nuba-tema');
       } catch {}
       const next = saved === 'dark' || (saved !== 'light' && media.matches);
       document.documentElement.dataset.theme = next ? 'dark' : 'light';
@@ -34,7 +34,7 @@ export function ThemeToggle() {
       document.documentElement.dataset.theme = next ? 'dark' : 'light';
       setDark(next);
       try {
-        localStorage.setItem('reservania-theme', next ? 'dark' : 'light');
+        localStorage.setItem('nuba-tema', next ? 'dark' : 'light');
       } catch {}
     };
     try {

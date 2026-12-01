@@ -1,11 +1,12 @@
 import Link from 'next/link';
+
 export default function NotFound() {
   return (
-    <main className="empty">
-      <h1>No encontramos esa página.</h1>
-      <Link className="button primary" href="/">
-        Volver a la agenda
-      </Link>
+    <main className="contenido estrecho">
+      <h1>No encontramos esta página</h1>
+      <p>
+        <Link href="/">Volver a buscar atención</Link>
+      </p>
     </main>
   );
 }

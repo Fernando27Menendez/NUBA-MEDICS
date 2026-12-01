@@ -1,60 +1,50 @@
 import { basePublica } from '@/lib/supabase/server';
+import type { ServicioCatalogo } from '@/modules/citas/contratos';
 export const dynamic = 'force-dynamic';
 const headers = { 'Cache-Control': 'no-store' };
-export async function GET(request?: Request) {
-  const negocioId =
-    (request && new URL(request.url).searchParams.get('negocioId')) ||
-    (process.env.RESERVANIA_NEGOCIO_ID ?? process.env.RESERVANIA_BUSINESS_ID);
-  if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
-    !negocioId
-  )
+
+// Servicios publicados con su centro, sede, especialidad, profesional y próximo horario libre.
+// Los filtros (necesidad, especialidad, ubicación, precio) se aplican en el navegador: el piloto
+// maneja pocos centros. Con más oferta, mover los filtros a la consulta.
+export async function GET() {
+  const db = basePublica();
+  if (!db)
     return Response.json(
-      {
-        error: {
-          code: 'SIN_CONFIGURAR',
-          message:
-            'Supabase no está configurado. Completa la conexión para consultar los datos reales.',
-        },
-      },
+      { error: 'La conexión con la base de datos no está configurada.' },
       { status: 503, headers },
     );
   try {
-    const db = basePublica()!;
-    const { data: negocio, error: errorNegocio } = await db
-      .from('negocios')
-      .select('id,nombre')
-      .eq('id', negocioId)
-      .maybeSingle();
-    if (errorNegocio) throw errorNegocio;
-    if (!negocio)
-      return Response.json(
-        {
-          error: {
-            code: 'NEGOCIO_NO_PUBLICADO',
-            message: 'El negocio no está dado de alta o todavía no está publicado en Supabase.',
-          },
-        },
-        { status: 404, headers },
-      );
-    const { data: recursos, error } = await db
-      .from('recursos')
-      .select('id,nombre,formato,descripcion,precio_hora_centimos,adelanto_hora_centimos,adelanto_fijo_centimos,incremento_reserva_minutos,modalidades',
-      )
-      .eq('negocio_id', negocioId)
-      .eq('activo', true)
-      .order('nombre');
-    if (error) throw error;
-    return Response.json({ data: { negocio, recursos } }, { headers });
+    const [servicios, proximos] = await Promise.all([
+      db
+        .from('servicios')
+        .select(
+          'id,nombre,descripcion,duracion_minutos,precio_centimos,horas_minimas_cancelacion,condiciones,' +
+            'centro:centros!inner(id,nombre,tipo,telefono,publicado),' +
+            'sede:sedes(nombre,direccion,distrito,ciudad,url_mapa),' +
+            'especialidad:especialidades(nombre,categoria),' +
+            'profesional:profesionales(nombres,colegiatura)',
+        )
+        .eq('activo', true)
+        .eq('centro.publicado', true)
+        .order('nombre'),
+      db.rpc('proximos_horarios'),
+    ]);
+    if (servicios.error) throw servicios.error;
+    if (proximos.error) throw proximos.error;
+    const proximo = new Map(
+      (proximos.data as { servicio_id: string; inicio: string }[]).map((p) => [
+        p.servicio_id,
+        p.inicio,
+      ]),
+    );
+    const data = (servicios.data as unknown as ServicioCatalogo[]).map((s) => ({
+      ...s,
+      proximo_horario: proximo.get(s.id) ?? null,
+    }));
+    return Response.json({ data }, { headers });
   } catch {
     return Response.json(
-      {
-        error: {
-          code: 'BASE_NO_DISPONIBLE',
-          message: 'No se pudo consultar Supabase. Revisa la conexión y las migraciones.',
-        },
-      },
+      { error: 'No se pudo cargar el catálogo. Inténtalo nuevamente en unos momentos.' },
       { status: 503, headers },
     );
   }
