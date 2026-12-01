@@ -142,3 +142,41 @@ describe('llamadas', () => {
     });
   });
 });
+
+describe('modo simulado', () => {
+  const sim = configNiubiz({ NIUBIZ_ENTORNO: 'simulado', NODE_ENV: 'development' })!;
+  it('no necesita credenciales y nunca se activa en producción', () => {
+    expect(sim.entorno).toBe('simulado');
+    expect(sim.checkoutJs).toBe('/niubiz-simulado.js');
+    expect(configNiubiz({ NIUBIZ_ENTORNO: 'simulado', NODE_ENV: 'production' })).toBeNull();
+  });
+  it('recorre seguridad, sesión y autorización con los tres resultados', async () => {
+    const acceso = await tokenSeguridad(sim);
+    const { sessionKey } = await tokenSesion(sim, acceso, {
+      centimos: 6000,
+      ipCliente: '127.0.0.1',
+      correo: 'p@prueba.test',
+      clienteId: 'u',
+      diasRegistrado: 0,
+    });
+    expect(sessionKey).toMatch(/^[0-9a-f]{64}$/);
+    const pedido = { numeroCompra: 100000001, centimos: 6000 };
+    const ok = await autorizar(sim, acceso, { ...pedido, transactionToken: 'SIMOK-abc12345' });
+    expect(ok).toMatchObject({ aprobado: true, definitivo: true });
+    expect(ok.datos.tarjeta).toBe('455170******8059');
+    expect(ok.datos.codigo_autorizacion).toMatch(/^\d{6}$/);
+    expect(ok.datos.fecha_transaccion).toMatch(/^\d{12}$/);
+    expect(
+      await autorizar(sim, acceso, { ...pedido, transactionToken: 'SIMNO-abc12345' }),
+    ).toMatchObject({
+      aprobado: false,
+      definitivo: true,
+      datos: { codigo_accion: '191' },
+    });
+    expect(
+      await autorizar(sim, acceso, { ...pedido, transactionToken: 'SIMTO-abc12345' }),
+    ).toMatchObject({
+      definitivo: false,
+    });
+  });
+});

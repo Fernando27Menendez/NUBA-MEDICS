@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { Aviso, EstadoCitaInsignia, useJson } from '@/components/comun';
 import { formatearFechaHora, formatearSoles, type EstadoCita } from '@/modules/citas/contratos';
 
@@ -15,12 +16,23 @@ type Fila = {
 
 export default function Page() {
   const { data, error, cargando } = useJson<Fila[]>('/api/v1/citas');
+  const [pago, setPago] = useState<string | null>(null);
+  useEffect(() => setPago(new URLSearchParams(window.location.search).get('pago')), []);
   const ahora = Date.now();
   const proximas = (data ?? []).filter((c) => Date.parse(c.inicio) >= ahora).reverse();
   const pasadas = (data ?? []).filter((c) => Date.parse(c.inicio) < ahora);
   return (
     <section>
       <h1>Mis citas</h1>
+      {pago === 'no_configurado' && (
+        <Aviso tipo="error">
+          El pago no se pudo registrar: el servidor no tiene configurada la pasarela o la clave
+          secreta de Supabase. No se realizó ningún cargo.
+        </Aviso>
+      )}
+      {pago === 'invalido' && (
+        <Aviso tipo="error">No encontramos ese pago. No se realizó ningún cargo.</Aviso>
+      )}
       {error && <Aviso tipo="error">{error}</Aviso>}
       {cargando && !data && <p role="status">Cargando…</p>}
       {data && !data.length && (
