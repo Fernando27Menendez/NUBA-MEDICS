@@ -57,7 +57,7 @@ export async function POST(request: Request) {
         expirationminutes: String(Math.max(1, Math.ceil(restante / 60000))),
         timeouturl: `${origen}/mis-citas/${parsed.data.citaId}?pago=tiempo`,
         merchantname: 'NUBA',
-        formbuttoncolor: '#0f766e',
+        formbuttoncolor: '#4c5bb5',
         // Niubiz envía aquí el transactionToken (POST de formulario).
         action: `${origen}/api/v1/pagos/niubiz/respuesta?numero=${intento.numero_compra}`,
         method: 'POST',

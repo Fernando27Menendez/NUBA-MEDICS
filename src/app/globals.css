@@ -1,17 +1,22 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
 
-/* NUBA · paleta de salud (verde azulado). Contraste AA para texto sobre fondo y botones. */
+/* NUBA · paleta del logo: índigo para acciones, azul marino para texto y degradado
+   coral → violeta → azul como acento. Contraste AA para texto y botones. */
 :root {
-  --marca: #0f766e;
-  --marca-oscura: #115e59;
+  --marca: #4c5bb5;
+  --marca-oscura: #3c4893;
   --sobre-marca: #ffffff;
   --acento: #2563eb;
-  --tinta: #13262b;
-  --apagado: #51666b;
-  --linea: #d3e0e1;
-  --fondo: #f4f8f8;
+  --tinta: #26324f;
+  --apagado: #59627a;
+  --linea: #d9deeb;
+  --fondo: #f6f7fb;
   --superficie: #ffffff;
-  --superficie-alt: #e8f1f1;
+  --superficie-alt: #eceff8;
+  --coral: #f2705e;
+  --violeta: #b479b4;
+  --celeste: #5a8fdb;
+  --degradado: linear-gradient(120deg, var(--coral), var(--violeta) 55%, var(--celeste));
   --verde: #166534;
   --verde-fondo: #dcfce7;
   --ambar: #854d0e;
@@ -23,22 +28,23 @@
   --gris: #475569;
   --gris-fondo: #e2e8f0;
   --radio: 14px;
-  --sombra: 0 1px 2px rgb(15 40 45 / 6%), 0 4px 16px rgb(15 40 45 / 6%);
+  --alto-cabecera: 64px;
+  --sombra: 0 1px 2px rgb(38 50 79 / 6%), 0 4px 16px rgb(38 50 79 / 7%);
   --fuente: 'DM Sans', system-ui, sans-serif;
   --titulos: 'Manrope', var(--fuente);
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --marca: #5eead4;
-  --marca-oscura: #99f6e4;
-  --sobre-marca: #062a27;
+  --marca: #aab4f5;
+  --marca-oscura: #c7cefa;
+  --sobre-marca: #1a1f3d;
   --acento: #93c5fd;
-  --tinta: #e6f1f1;
-  --apagado: #9db4b7;
-  --linea: #2f4448;
-  --fondo: #0c1a1c;
-  --superficie: #132628;
-  --superficie-alt: #1b3336;
+  --tinta: #e8ebf7;
+  --apagado: #a3abc6;
+  --linea: #323a57;
+  --fondo: #10131f;
+  --superficie: #181c2c;
+  --superficie-alt: #222842;
   --verde: #86efac;
   --verde-fondo: #14532d;
   --ambar: #fcd34d;
@@ -55,6 +61,10 @@
 
 * {
   box-sizing: border-box;
+}
+html,
+body {
+  overflow-x: clip;
 }
 body {
   margin: 0;
@@ -102,6 +112,7 @@ select {
   flex-direction: column;
 }
 .cabecera {
+  min-height: var(--alto-cabecera);
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -138,23 +149,10 @@ select {
 .marca {
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
-  font: 800 1.45rem var(--titulos);
   color: var(--tinta);
   text-decoration: none;
-  letter-spacing: -0.02em;
 }
-.marca-simbolo {
-  display: grid;
-  place-items: center;
-  width: 1.8rem;
-  height: 1.8rem;
-  border-radius: 9px;
-  background: var(--marca);
-  color: var(--sobre-marca);
-  font-size: 1.3rem;
-  line-height: 1;
-}
+
 .contenido {
   flex: 1;
   width: 100%;
@@ -651,5 +649,227 @@ legend {
   }
   .tarjeta {
     box-shadow: none;
+  }
+}
+
+/* Botón de Google Maps */
+.boton-mapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  padding: 0.35rem 0.75rem 0.35rem 0.55rem;
+  border: 1px solid var(--linea);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--tinta);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.boton-mapa:hover {
+  background: var(--superficie-alt);
+  border-color: var(--marca);
+}
+.boton-mapa.compacto {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0;
+  justify-content: center;
+  flex: 0 0 auto;
+}
+.ubicacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+/* Portada con transición al hacer scroll (inspirada en «Hero scroll animation», 21st.dev).
+   --p va de 0 (arriba) a 1 (búsqueda en pantalla); la fija escena-portada.tsx. */
+.contenido:has(> .escena) {
+  max-width: none;
+  padding: 0;
+}
+.escena {
+  --p: 0;
+  position: relative;
+}
+.portada-hero {
+  position: sticky;
+  top: var(--alto-cabecera);
+  height: calc(100svh - var(--alto-cabecera));
+  min-height: 560px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transform: scale(calc(1 - 0.2 * var(--p))) rotate(calc(-5deg * var(--p)));
+  opacity: calc(1 - 0.5 * var(--p));
+  border-radius: calc(32px * var(--p));
+  background: var(--superficie);
+  will-change: transform;
+}
+.portada-fondo {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40% 50% at 18% 25%, rgb(242 112 94 / 22%), transparent 70%),
+    radial-gradient(40% 50% at 82% 30%, rgb(90 143 219 / 22%), transparent 70%),
+    radial-gradient(50% 50% at 50% 95%, rgb(180 121 180 / 20%), transparent 70%);
+}
+.portada-fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgb(38 50 79 / 7%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(38 50 79 / 7%) 1px, transparent 1px);
+  background-size: 54px 54px;
+  mask-image: radial-gradient(ellipse 60% 55% at 50% 40%, #000 60%, transparent 100%);
+}
+:root[data-theme='dark'] .portada-fondo::after {
+  background-image:
+    linear-gradient(to right, rgb(232 235 247 / 6%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(232 235 247 / 6%) 1px, transparent 1px);
+}
+.portada-contenido {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 1rem clamp(1rem, 5vw, 3rem) 4rem;
+  max-width: 760px;
+  color: var(--tinta);
+}
+.portada-contenido svg[role='img'] {
+  max-width: 46vw;
+  height: auto;
+}
+.portada-contenido h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  letter-spacing: -0.02em;
+  margin: 0.3em 0 0.1em;
+}
+.texto-degradado {
+  background: var(--degradado);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.portada-lema {
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  color: var(--apagado);
+  max-width: 560px;
+}
+.portada-puntos {
+  list-style: none;
+  padding: 0;
+  margin: 0.6rem 0 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.portada-puntos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  background: var(--superficie);
+  border: 1px solid var(--linea);
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+.portada-puntos svg {
+  color: var(--marca);
+}
+.boton.grande-auto {
+  min-height: 52px;
+  padding: 0.7rem 1.6rem;
+  font-size: 1.05rem;
+}
+.portada-desliza {
+  position: absolute;
+  bottom: 1.2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--apagado);
+  text-decoration: none;
+  font-size: 0.85rem;
+  animation: rebote 1.8s ease-in-out infinite;
+}
+@keyframes rebote {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 6px;
+  }
+}
+.portada-busqueda {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+  background: var(--fondo);
+  border-radius: calc(32px * (1 - var(--p))) calc(32px * (1 - var(--p))) 0 0;
+  box-shadow: 0 -16px 48px rgb(38 50 79 / calc(16% * (1 - var(--p))));
+  transform: scale(calc(0.8 + 0.2 * var(--p))) rotate(calc(5deg * (1 - var(--p))));
+  transform-origin: top center;
+  scroll-margin-top: var(--alto-cabecera);
+}
+
+/* Logo: los trazos se dibujan al cargar */
+.logo-animado .logo-anillo,
+.logo-animado .logo-nube,
+.logo-animado .logo-corazon {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: trazar 1.4s ease-out forwards;
+}
+.logo-animado .logo-nube {
+  animation-delay: 0.35s;
+}
+.logo-animado .logo-corazon {
+  animation-delay: 0.8s;
+}
+@keyframes trazar {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .portada-hero,
+  .portada-busqueda {
+    transform: none;
+    opacity: 1;
+    border-radius: 0;
+  }
+  .portada-desliza {
+    animation: none;
+  }
+  .logo-animado .logo-anillo,
+  .logo-animado .logo-nube,
+  .logo-animado .logo-corazon {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+html {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 }

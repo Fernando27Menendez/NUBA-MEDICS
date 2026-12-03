@@ -65,7 +65,7 @@
       fondo.remove();
       clearTimeout(limite);
     };
-    caja.appendChild(boton('Pagar · aprobado', '#0f766e', '#fff', function () { enviar('SIMOK'); }));
+    caja.appendChild(boton('Pagar · aprobado', '#4c5bb5', '#fff', function () { enviar('SIMOK'); }));
     caja.appendChild(boton('Simular tarjeta denegada', '#fff', '#9f1239', function () { enviar('SIMNO'); }));
     caja.appendChild(boton('Simular pasarela sin respuesta', '#fff', '#854d0e', function () { enviar('SIMTO'); }));
     caja.appendChild(boton('Cerrar sin pagar', '#f1f5f9', '#0f172a', cerrar));

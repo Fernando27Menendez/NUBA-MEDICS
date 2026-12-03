@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { BotonMapa } from '@/components/boton-mapa';
 import { useCallback, useEffect, useState } from 'react';
 import {
   Aviso,
@@ -109,14 +110,7 @@ export function DetalleCitaPaciente({ citaId }: { citaId: string }) {
             <dt>Lugar</dt>
             <dd>
               {[cita.sede, cita.direccion].filter(Boolean).join(' · ')}
-              {cita.url_mapa && (
-                <>
-                  {' · '}
-                  <a href={cita.url_mapa} target="_blank" rel="noopener noreferrer">
-                    Mapa
-                  </a>
-                </>
-              )}
+              <BotonMapa url={cita.url_mapa} lugar={cita.centro} />
             </dd>
           </div>
           <div>

@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
+import { BotonMapa } from '@/components/boton-mapa';
 import { Aviso, useJson } from '@/components/comun';
 import { formatearFechaHora, formatearSoles, type ServicioCatalogo } from './contratos';
 
@@ -59,8 +60,8 @@ export function Directorio() {
   return (
     <>
       <section className="portada">
-        <span className="antetitulo">CITAS DE SALUD EN PUNO</span>
-        <h1>Compara, reserva y paga tu cita en un solo lugar.</h1>
+        <span className="antetitulo">BUSCAR ATENCIÓN</span>
+        <h1>¿Qué atención necesitas hoy?</h1>
         <p>
           Precio total visible antes de pagar, horarios autorizados por cada centro y confirmación
           inmediata.
@@ -152,9 +153,12 @@ export function Directorio() {
               <h2>{s.nombre}</h2>
               <p className="centro">{s.centro.nombre}</p>
               {s.profesional && <p>{s.profesional.nombres}</p>}
-              <p className="apagado">
-                {[s.sede.direccion, s.sede.distrito, s.sede.ciudad].filter(Boolean).join(' · ')}
-              </p>
+              <div className="ubicacion">
+                <p className="apagado">
+                  {[s.sede.direccion, s.sede.distrito, s.sede.ciudad].filter(Boolean).join(' · ')}
+                </p>
+                <BotonMapa url={s.sede.url_mapa} lugar={s.centro.nombre} compacto />
+              </div>
               <dl className="datos">
                 <div>
                   <dt>Precio total</dt>

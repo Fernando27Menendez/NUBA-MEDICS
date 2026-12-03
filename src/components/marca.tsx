@@ -1,12 +1,10 @@
 import Link from 'next/link';
+import { LogoHorizontal } from './logo-nuba';
 
 export function Marca() {
   return (
     <Link href="/" className="marca" aria-label="NUBA, inicio">
-      <span className="marca-simbolo" aria-hidden="true">
-        +
-      </span>
-      nuba
+      <LogoHorizontal alto={34} />
     </Link>
   );
 }

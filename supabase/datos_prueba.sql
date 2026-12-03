@@ -7,9 +7,9 @@ insert into public.centros (id, nombre, tipo, telefono, descripcion, comision_po
    'Centro ficticio para probar reservas y pagos en el entorno de pruebas.', 10, true)
 on conflict (id) do nothing;
 
-insert into public.sedes (id, centro_id, nombre, direccion, distrito, ciudad) values
+insert into public.sedes (id, centro_id, nombre, direccion, distrito, ciudad, url_mapa) values
   ('c1000000-0000-4000-8000-000000000001', 'c0000000-0000-4000-8000-000000000001',
-   'Sede principal', 'Dirección de prueba 123', 'Puno', 'Puno')
+   'Sede principal', 'Dirección de prueba 123', 'Puno', 'Puno', 'https://maps.app.goo.gl/UBV3ehPCFVQZqgzBA')
 on conflict (id) do nothing;
 
 insert into public.profesionales (id, centro_id, nombres, colegiatura, especialidad_id) values

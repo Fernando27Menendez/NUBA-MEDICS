@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
+import { BotonMapa } from '@/components/boton-mapa';
 import { Aviso, enviarJson, useJson } from '@/components/comun';
 import {
   formatearFechaHora,
@@ -83,15 +84,8 @@ export function PaginaServicio({ servicioId }: { servicioId: string }) {
           ]
             .filter(Boolean)
             .join(' · ')}
-          {servicio.sede.url_mapa && (
-            <>
-              {' · '}
-              <a href={servicio.sede.url_mapa} target="_blank" rel="noopener noreferrer">
-                Ver mapa
-              </a>
-            </>
-          )}
         </p>
+        <BotonMapa url={servicio.sede.url_mapa} lugar={servicio.centro.nombre} />
         {servicio.descripcion && <p>{servicio.descripcion}</p>}
 
         <h2>Elige el día</h2>
