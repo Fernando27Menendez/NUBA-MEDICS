@@ -109,8 +109,14 @@ export function DetalleCitaPaciente({ citaId }: { citaId: string }) {
           <div>
             <dt>Lugar</dt>
             <dd>
-              {[cita.sede, cita.direccion].filter(Boolean).join(' · ')}
-              <BotonMapa url={cita.url_mapa} lugar={cita.centro} />
+              <div className="ubicacion">
+                {[cita.sede, cita.direccion].filter(Boolean).join(' · ')}
+                <BotonMapa
+                  url={cita.url_mapa}
+                  lugar={cita.centro}
+                  direccion={cita.direccion ? `${cita.direccion}, Perú` : null}
+                />
+              </div>
             </dd>
           </div>
           <div>

@@ -157,7 +157,13 @@ export function Directorio() {
                 <p className="apagado">
                   {[s.sede.direccion, s.sede.distrito, s.sede.ciudad].filter(Boolean).join(' · ')}
                 </p>
-                <BotonMapa url={s.sede.url_mapa} lugar={s.centro.nombre} compacto />
+                <BotonMapa
+                  url={s.sede.url_mapa}
+                  lugar={s.centro.nombre}
+                  direccion={[s.sede.direccion, s.sede.distrito, s.sede.ciudad, 'Perú']
+                    .filter(Boolean)
+                    .join(', ')}
+                />
               </div>
               <dl className="datos">
                 <div>

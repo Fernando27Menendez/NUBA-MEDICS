@@ -683,9 +683,10 @@ legend {
 }
 .ubicacion {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin: 0.2rem 0 0.3rem;
 }
 
 /* Portada con transición al hacer scroll (inspirada en «Hero scroll animation», 21st.dev).
