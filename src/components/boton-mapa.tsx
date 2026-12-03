@@ -1,28 +1,19 @@
 import { useId } from 'react';
 
 /**
- * Botón con el ícono de Google Maps. Usa el enlace de la sede (sedes.url_mapa en Supabase);
- * si la sede aún no tiene enlace, abre una búsqueda en Google Maps con su dirección
- * (URL oficial de Maps: /maps/search/?api=1&query=…). Siempre en una pestaña nueva.
+ * Botón con el ícono de Google Maps. Abre el enlace guardado en Supabase para la sede
+ * (sedes.url_mapa) en una pestaña nueva. Si la sede no tiene enlace, no se muestra.
  */
 export function BotonMapa({
   url,
-  direccion,
   lugar,
   compacto = false,
 }: {
   url: string | null | undefined;
-  /** Dirección para buscar en Maps cuando no hay enlace guardado. */
-  direccion?: string | null;
   lugar: string;
   compacto?: boolean;
 }) {
-  const destino =
-    url && /^https:\/\//.test(url)
-      ? url
-      : direccion
-        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(direccion)}`
-        : null;
+  const destino = url && /^https:\/\//.test(url) ? url : null;
   if (!destino) return null;
   return (
     <a

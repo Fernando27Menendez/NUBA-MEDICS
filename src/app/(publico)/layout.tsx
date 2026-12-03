@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { MapPin } from 'lucide-react';
 import { Marca } from '@/components/marca';
 import { usuarioActual } from '@/lib/sesion';
 import { cerrarSesion } from '@/modules/autenticacion/acciones';
@@ -12,6 +13,9 @@ export default async function LayoutPublico({ children }: { children: React.Reac
         <Marca />
         <nav aria-label="Principal">
           <Link href="/">Buscar atención</Link>
+          <Link href="/cercanos" className="enlace-cercanos">
+            <MapPin size={16} aria-hidden="true" /> Buscar cercanos
+          </Link>
           {sesion ? (
             <>
               <Link href="/mis-citas">Mis citas</Link>

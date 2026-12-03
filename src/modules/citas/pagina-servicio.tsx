@@ -85,13 +85,7 @@ export function PaginaServicio({ servicioId }: { servicioId: string }) {
             .filter(Boolean)
             .join(' · ')}
         </p>
-        <BotonMapa
-          url={servicio.sede.url_mapa}
-          lugar={servicio.centro.nombre}
-          direccion={[servicio.sede.direccion, servicio.sede.distrito, servicio.sede.ciudad, 'Perú']
-            .filter(Boolean)
-            .join(', ')}
-        />
+        <BotonMapa url={servicio.sede.url_mapa} lugar={servicio.centro.nombre} />
         {servicio.descripcion && <p>{servicio.descripcion}</p>}
 
         <h2>Elige el día</h2>

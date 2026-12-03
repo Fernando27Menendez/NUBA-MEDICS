@@ -874,3 +874,104 @@ html {
     scroll-behavior: auto;
   }
 }
+
+/* Buscar cercanos */
+.enlace-cercanos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.cercanos {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(300px, 1fr);
+  gap: 1rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+.mapa-cercanos {
+  position: sticky;
+  top: calc(var(--alto-cabecera) + 1rem);
+  height: min(70vh, 620px);
+  border-radius: var(--radio);
+  border: 1px solid var(--linea);
+  overflow: hidden;
+  z-index: 0;
+}
+.lista-cercanos {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.sede-cercana {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color 0.15s;
+}
+.sede-cercana.activa {
+  border-color: var(--marca);
+}
+.sede-cercana h2 {
+  margin: 0.2rem 0 0;
+}
+.fila-entre {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.numero-sede,
+.pin-sede {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--marca);
+  color: var(--sobre-marca);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.pin-sede {
+  width: 32px;
+  height: 32px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 30%);
+}
+.pin-sede.activo {
+  background: var(--coral);
+}
+.servicios-sede {
+  list-style: none;
+  padding: 0;
+  margin: 0.3rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.servicios-sede li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.92rem;
+}
+.leaflet-container {
+  font: inherit;
+}
+@media (max-width: 860px) {
+  .cercanos {
+    grid-template-columns: 1fr;
+  }
+  .mapa-cercanos {
+    position: relative;
+    top: 0;
+    height: 50vh;
+  }
+}
+.pin-sede b {
+  transform: rotate(45deg);
+}

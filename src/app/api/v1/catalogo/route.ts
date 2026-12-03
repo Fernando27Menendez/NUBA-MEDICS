@@ -14,21 +14,26 @@ export async function GET() {
       { status: 503, headers },
     );
   try {
-    const [servicios, proximos] = await Promise.all([
+    const consultar = (columnasSede: string) =>
       db
         .from('servicios')
         .select(
           'id,nombre,descripcion,duracion_minutos,precio_centimos,horas_minimas_cancelacion,condiciones,' +
             'centro:centros!inner(id,nombre,tipo,telefono,publicado),' +
-            'sede:sedes(nombre,direccion,distrito,ciudad,url_mapa),' +
+            `sede:sedes(${columnasSede}),` +
             'especialidad:especialidades(nombre,categoria),' +
             'profesional:profesionales(nombres,colegiatura)',
         )
         .eq('activo', true)
         .eq('centro.publicado', true)
-        .order('nombre'),
+        .order('nombre');
+    const base = 'id,nombre,direccion,distrito,ciudad,url_mapa';
+    let [servicios, proximos] = await Promise.all([
+      consultar(`${base},latitud,longitud`),
       db.rpc('proximos_horarios'),
     ]);
+    // Sin la migración de ubicación (columnas latitud/longitud), el buscador sigue funcionando.
+    if (servicios.error?.code === '42703') servicios = await consultar(base);
     if (servicios.error) throw servicios.error;
     if (proximos.error) throw proximos.error;
     const proximo = new Map(

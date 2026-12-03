@@ -40,6 +40,12 @@ create table public.sedes (
   distrito text check (length(distrito) <= 80),
   ciudad text not null default 'Puno' check (length(ciudad) <= 80),
   url_mapa text check (url_mapa ~ '^https://'),
+  latitud double precision,
+  longitud double precision,
+  constraint sedes_coordenadas_validas check (
+    (latitud is null and longitud is null)
+    or (latitud is not null and longitud is not null
+        and latitud between -90 and 90 and longitud between -180 and 180)),
   zona_horaria text not null default 'America/Lima' check (zona_horaria = 'America/Lima'),
   unique (id, centro_id)
 );

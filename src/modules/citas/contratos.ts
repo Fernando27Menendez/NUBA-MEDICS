@@ -84,11 +84,14 @@ export type ServicioCatalogo = {
   condiciones: string;
   centro: { id: string; nombre: string; tipo: string; telefono: string | null };
   sede: {
+    id: string;
     nombre: string;
     direccion: string | null;
     distrito: string | null;
     ciudad: string;
     url_mapa: string | null;
+    latitud: number | null;
+    longitud: number | null;
   };
   especialidad: { nombre: string; categoria: string };
   profesional: { nombres: string; colegiatura: string | null } | null;
