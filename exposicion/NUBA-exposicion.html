@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NUBA · Exposición del MVP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --marca: #4c5bb5; --marca-oscura: #3c4893; --tinta: #26324f; --apagado: #59627a;
+    --linea: #d9deeb; --fondo: #f6f7fb; --sup: #ffffff; --sup-alt: #eceff8;
+    --coral: #f2705e; --violeta: #b479b4; --celeste: #5a8fdb;
+    --verde: #166534; --verde-f: #dcfce7; --ambar: #854d0e; --ambar-f: #fef3c7;
+    --rojo: #9f1239; --rojo-f: #ffe4e6; --azul: #1e40af; --azul-f: #dbeafe;
+    --degradado: linear-gradient(120deg, var(--coral), var(--violeta) 55%, var(--celeste));
+    --fuente: 'DM Sans', system-ui, 'Segoe UI', sans-serif;
+    --titulos: 'Manrope', var(--fuente);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #10131f; font-family: var(--fuente); color: var(--tinta); overflow: hidden; }
+  /* Lienzo 16:9 de 1280×720 escalado a la ventana */
+  #escenario { position: fixed; inset: 0; }
+  #lienzo { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform-origin: center; transform: translate(-50%, -50%); }
+  .diapo {
+    position: absolute; inset: 0; background: var(--fondo); border-radius: 18px; overflow: hidden;
+    padding: 56px 72px 64px; display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden; transform: translateY(18px) scale(.985);
+    transition: opacity .45s ease, transform .45s ease, visibility .45s;
+  }
+  .diapo.activa { opacity: 1; visibility: visible; transform: none; }
+  .diapo::before { /* cuadrícula suave, como en la portada de la app */
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(to right, rgb(38 50 79 / 5%) 1px, transparent 1px), linear-gradient(to bottom, rgb(38 50 79 / 5%) 1px, transparent 1px);
+    background-size: 48px 48px; mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 40%, transparent 100%);
+  }
+  .diapo > * { position: relative; }
+  .antetitulo { color: var(--marca); font: 700 13px var(--fuente); letter-spacing: .12em; text-transform: uppercase; }
+  h1, h2, h3 { font-family: var(--titulos); margin: 0; line-height: 1.15; letter-spacing: -.01em; }
+  h2 { font-size: 36px; margin: 6px 0 20px; }
+  h3 { font-size: 20px; margin-bottom: 6px; }
+  p { margin: 0 0 10px; font-size: 19px; line-height: 1.5; }
+  .apagado { color: var(--apagado); }
+  .degradado { background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .rejilla { display: grid; gap: 18px; }
+  .c2 { grid-template-columns: 1fr 1fr; } .c3 { grid-template-columns: repeat(3, 1fr); } .c4 { grid-template-columns: repeat(4, 1fr); }
+  .tarjeta { background: var(--sup); border: 1px solid var(--linea); border-radius: 14px; padding: 18px 20px; box-shadow: 0 1px 2px rgb(38 50 79 / 6%), 0 6px 20px rgb(38 50 79 / 6%); }
+  .tarjeta p { font-size: 16px; margin: 0; }
+  .icono { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--sup-alt); color: var(--marca); font-size: 20px; margin-bottom: 10px; }
+  .insignia { display: inline-block; padding: 3px 10px; border-radius: 999px; font: 600 13px var(--fuente); }
+  .verde { background: var(--verde-f); color: var(--verde); } .ambar { background: var(--ambar-f); color: var(--ambar); }
+  .rojo { background: var(--rojo-f); color: var(--rojo); } .azul { background: var(--azul-f); color: var(--azul); }
+  .gris { background: #e2e8f0; color: #475569; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; background: var(--sup); border-radius: 12px; overflow: hidden; border: 1px solid var(--linea); }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+  th { background: var(--sup-alt); font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  ul.puntos { margin: 0; padding-left: 22px; font-size: 18px; line-height: 1.6; }
+  .pasos { counter-reset: paso; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .pasos li { counter-increment: paso; display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; font-size: 17px; line-height: 1.45; }
+  .pasos li::before { content: counter(paso); width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--marca); color: #fff; font-weight: 700; font-size: 15px; }
+  .cifra { font: 800 44px var(--titulos); }
+  .pie { position: absolute; left: 72px; right: 72px; bottom: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--apagado); }
+  .nota { font-size: 15px; color: var(--apagado); }
+  code { font-family: ui-monospace, Consolas, monospace; font-size: .9em; background: var(--sup-alt); padding: 1px 6px; border-radius: 6px; }
+  .flujo { display: flex; align-items: stretch; gap: 10px; }
+  .flujo .tarjeta { flex: 1; padding: 14px; }
+  .flujo .flecha { align-self: center; color: var(--apagado); font-size: 22px; }
+  /* Portada */
+  .portada { justify-content: center; align-items: center; text-align: center; background: radial-gradient(40% 50% at 18% 25%, rgb(242 112 94 / 18%), transparent 70%), radial-gradient(40% 50% at 82% 30%, rgb(90 143 219 / 18%), transparent 70%), radial-gradient(50% 50% at 50% 95%, rgb(180 121 180 / 16%), transparent 70%), var(--sup); }
+  .portada h1 { font-size: 56px; margin-top: 14px; }
+  .trazo { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  .activa .trazo { animation: trazar 1.4s ease-out forwards; }
+  .activa .trazo.t2 { animation-delay: .35s; } .activa .trazo.t3 { animation-delay: .8s; }
+  @keyframes trazar { to { stroke-dashoffset: 0; } }
+  /* Controles */
+  #barra { position: fixed; left: 0; bottom: 0; height: 4px; background: var(--degradado); transition: width .4s ease; z-index: 5; }
+  #controles { position: fixed; right: 18px; bottom: 14px; display: flex; gap: 8px; align-items: center; z-index: 5; color: #c7cefa; font: 500 14px var(--fuente); }
+  #controles button { background: rgb(255 255 255 / 10%); color: #fff; border: 1px solid rgb(255 255 255 / 20%); border-radius: 10px; width: 38px; height: 38px; font-size: 18px; cursor: pointer; }
+  #controles button:hover { background: rgb(255 255 255 / 20%); }
+  @media (prefers-reduced-motion: reduce) { .diapo { transition: none; } .activa .trazo { animation: none; stroke-dashoffset: 0; } }
+  @media print {
+    html, body { overflow: visible; background: #fff; height: auto; }
+    #escenario { position: static; display: block; } #lienzo { transform: none !important; position: static; width: 1280px; height: auto; }
+    .diapo { position: relative; opacity: 1; visibility: visible; transform: none; page-break-after: always; height: 720px; margin-bottom: 12px; }
+    #controles, #barra { display: none; } .trazo { stroke-dashoffset: 0; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="28" y1="40" x2="172" y2="160">
+      <stop offset="0" stop-color="#f2705e"/><stop offset=".55" stop-color="#b479b4"/><stop offset="1" stop-color="#5a8fdb"/>
+    </linearGradient>
+    <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a93ad"/></marker>
+  </defs>
+</svg>
+
+<div id="escenario"><div id="lienzo">
+
+<!-- 1. Portada -->
+<section class="diapo portada" data-titulo="Portada">
+  <svg viewBox="0 0 340 400" width="230" role="img" aria-label="Logo de NUBA">
+    <g transform="translate(70 0)" fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
+      <path class="trazo" pathLength="1" d="M32.3 75.4A72 72 0 0 1 167.7 75.4" stroke-width="10"/>
+      <path class="trazo" pathLength="1" d="M167.7 124.6A72 72 0 0 1 32.3 124.6" stroke-width="10"/>
+      <path class="trazo t2" pathLength="1" d="M124 120H145A22 22 0 1 0 130 82A30 30 0 0 0 70 82A22 22 0 1 0 55 120H92" stroke-width="10"/>
+      <path class="trazo t3" pathLength="1" d="M100 104C88 96 85 85 92 81C96 79 99 82 100 85C101 82 104 79 108 81C115 85 112 96 100 104Q94 110 92 120" stroke-width="8"/>
+    </g>
+    <g transform="translate(4 210) scale(.98)" fill="none" stroke="#26324f" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 110V56M12 84A30 28 0 0 1 72 84V110"/><path d="M98 56V82A30 28 0 0 0 158 82M158 56V110"/><path d="M184 12V110"/>
+      <ellipse cx="214" cy="83" rx="30" ry="27"/><ellipse cx="292" cy="83" rx="30" ry="27"/><path d="M322 56V110"/>
+    </g>
+    <text x="170" y="372" text-anchor="middle" fill="#26324f" font-family="DM Sans, system-ui, sans-serif" font-size="30" font-weight="500" letter-spacing="1.2">salud &amp; bienestar</text>
+  </svg>
+  <h1>Tu cita de salud, <span class="degradado">sin vueltas</span>.</h1>
+  <p class="apagado" style="font-size:22px;margin-top:10px">Compara, reserva y paga tu cita en centros de salud de Puno, en un solo lugar.</p>
+  <p class="nota" style="margin-top:18px">Exposición del producto mínimo viable · Fase uno: reservas y pagos · Diciembre de 2026</p>
+</section>
+
+<!-- 2. Problema y propuesta -->
+<section class="diapo" data-titulo="Problema y propuesta">
+  <span class="antetitulo">Por qué NUBA</span>
+  <h2>Hoy reservar una cita exige llamar, comparar a ciegas y pagar aparte</h2>
+  <div class="rejilla c3">
+    <div class="tarjeta"><div class="icono">🔎</div><h3>Búsqueda dispersa</h3><p class="apagado">El paciente consulta varios canales (teléfono, ventanilla, mensajería) para encontrar atención.</p></div>
+    <div class="tarjeta"><div class="icono">💸</div><h3>Precios y horarios opacos</h3><p class="apagado">Elegir exige conocer el costo total y la disponibilidad real, que rara vez están a la vista.</p></div>
+    <div class="tarjeta"><div class="icono">🧾</div><h3>Reserva y pago separados</h3><p class="apagado">La falta de coordinación genera dudas, inasistencias y cupos perdidos para el centro.</p></div>
+  </div>
+  <div class="tarjeta" style="margin-top:22px;border-color:var(--marca)">
+    <h3>La propuesta</h3>
+    <p>Una web app que permite <strong>comparar servicios de salud, elegir un horario libre, reservar y pagar</strong> dentro de la plataforma. NUBA coordina reserva, cobro y liquidación; <strong>la atención médica es responsabilidad del establecimiento.</strong></p>
+  </div>
+  <div class="pie"><span>Fuente: Plan de Negocio NUBA, caps. 1–2</span><span>NUBA</span></div>
+</section>
+
+<!-- 3. Modelo de negocio -->
+<section class="diapo" data-titulo="Modelo de negocio">
+  <span class="antetitulo">Modelo de negocio</span>
+  <h2>El centro paga una comisión solo por la cita que se atiende</h2>
+  <div class="rejilla c3" style="align-items:stretch">
+    <div class="tarjeta"><span class="apagado">Comisión por defecto</span><div class="cifra degradado">10 %</div><p class="apagado">Configurable por centro según convenio; se congela en cada cita al reservar.</p></div>
+    <div class="tarjeta"><span class="apagado">Ejemplo: cita de S/ 60</span><div class="cifra">S/ 6</div><p class="apagado">Comisión para NUBA · S/ 54 netos para el centro.</p></div>
+    <div class="tarjeta"><span class="apagado">Cargo extra al paciente</span><div class="cifra">S/ 0</div><p class="apagado">El paciente ve el precio total antes de pagar; no hay cargos ocultos.</p></div>
+  </div>
+  <ul class="puntos" style="margin-top:24px">
+    <li>La comisión se liquida sobre citas <strong>atendidas</strong>; las inasistencias se muestran aparte (regla según convenio).</li>
+    <li>Los fondos de los centros son obligaciones con terceros, no ingresos de NUBA.</li>
+    <li>Inicio: hospitales privados, clínicas y centros de salud de Puno con convenio firmado.</li>
+  </ul>
+  <div class="pie"><span>Fuente: Plan de Negocio NUBA, caps. 2.4, 3.4 y 6</span><span>NUBA</span></div>
+</section>
+
+<!-- 4. Alcance del MVP -->
+<section class="diapo" data-titulo="Alcance del MVP">
+  <span class="antetitulo">Producto mínimo viable</span>
+  <h2>La fase uno está construida, con un módulo extra de ubicación</h2>
+  <table>
+    <tr><th>Módulo del plan (3.1)</th><th>Qué hace NUBA</th><th>Control principal</th><th>Estado</th></tr>
+    <tr><td><strong>Catálogo y filtros</strong></td><td>Necesidad declarada, especialidad, ubicación, precio, texto; orden por horario o precio</td><td>Solo centros publicados</td><td><span class="insignia verde">Listo</span></td></tr>
+    <tr><td><strong>Disponibilidad</strong></td><td>Horarios por servicio, turnos partidos, feriados y bloqueos</td><td>Las citas no se solapan</td><td><span class="insignia verde">Listo</span></td></tr>
+    <tr><td><strong>Reserva y pago</strong></td><td>Bloqueo de 5 minutos, pago con Niubiz, confirmación</td><td>Pago validado en el servidor</td><td><span class="insignia verde">Listo</span></td></tr>
+    <tr><td><strong>Cuenta del paciente</strong></td><td>Mis citas, constancia de pago, cancelación</td><td>Cada cuenta ve solo lo suyo</td><td><span class="insignia verde">Listo</span></td></tr>
+    <tr><td><strong>Panel del centro</strong></td><td>Agenda, atención, cancelación, devoluciones, liquidación</td><td>Roles administrador / recepción</td><td><span class="insignia verde">Listo</span></td></tr>
+    <tr><td><strong>Buscar cercanos</strong> (extra)</td><td>Mapa con tu ubicación y centros ordenados por distancia</td><td>La ubicación no sale del navegador</td><td><span class="insignia verde">Listo</span></td></tr>
+    <tr><td><strong>Tienda</strong> (fase dos)</td><td>Productos y paquetes del centro</td><td>Revisión sanitaria (DIGEMID)</td><td><span class="insignia gris">Fase dos</span></td></tr>
+  </table>
+  <div class="pie"><span>Fuente: Plan de Negocio NUBA, cap. 3.1</span><span>NUBA</span></div>
+</section>
+
+<!-- 5. Arquitectura -->
+<section class="diapo" data-titulo="Arquitectura">
+  <span class="antetitulo">Cómo funciona por dentro</span>
+  <h2>Niubiz cobra la tarjeta; solo NUBA confirma la cita</h2>
+  <svg viewBox="0 0 1136 460" width="1060" role="img" aria-label="Arquitectura de NUBA" font-family="DM Sans, system-ui, sans-serif">
+    <g fill="none" stroke="#8a93ad" stroke-width="2">
+      <path d="M232 120H330" marker-end="url(#fl)"/><path d="M232 260H330" marker-end="url(#fl)"/>
+      <path d="M530 200V226" marker-end="url(#fl)"/><path d="M530 296V322" marker-end="url(#fl)"/>
+      <path d="M730 262H790V120H860" marker-end="url(#fl)"/><path d="M730 352H820V170H860" marker-end="url(#fl)"/>
+      <path d="M730 372H860" marker-end="url(#fl)"/><path d="M860 398H730" marker-end="url(#fl)"/>
+      <path d="M130 296V440H980V430" stroke-dasharray="6 6" marker-end="url(#fl)"/>
+    </g>
+    <text x="560" y="434" text-anchor="middle" font-size="15" fill="#59627a">el paciente escribe su tarjeta en el formulario de Niubiz, nunca en NUBA</text>
+    <g font-size="17"><rect x="28" y="86" width="204" height="68" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="130" y="116" text-anchor="middle" font-weight="700" fill="#26324f">Personal del centro</text><text x="130" y="138" text-anchor="middle" font-size="14" fill="#59627a">agenda y liquidación</text></g>
+    <g font-size="17"><rect x="28" y="226" width="204" height="68" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="130" y="256" text-anchor="middle" font-weight="700" fill="#26324f">Paciente</text><text x="130" y="278" text-anchor="middle" font-size="14" fill="#59627a">busca, reserva y paga</text></g>
+    <rect x="310" y="30" width="440" height="390" rx="14" fill="#eceff8" stroke="#c4cadb" stroke-width="1.5"/>
+    <text x="330" y="62" font-size="17" font-weight="700" fill="#26324f">Aplicación NUBA · Next.js 16 + React 19</text>
+    <g font-size="17"><rect x="330" y="80" width="400" height="120" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="350" y="110" font-weight="700" fill="#26324f">Páginas web</text><text x="350" y="136" font-size="14" fill="#59627a">Portada animada · buscador · buscar cercanos</text><text x="350" y="158" font-size="14" fill="#59627a">Servicio y horarios · mis citas · perfil</text><text x="350" y="180" font-size="14" fill="#59627a">Panel del centro: agenda y liquidación</text></g>
+    <g font-size="17"><rect x="330" y="228" width="400" height="68" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="350" y="256" font-weight="700" fill="#26324f">API /api/v1</text><text x="350" y="280" font-size="14" fill="#59627a">Valida cada dato (Zod); las reglas viven en la base</text></g>
+    <g font-size="17"><rect x="330" y="324" width="400" height="76" rx="12" fill="rgb(76 91 181 / 12%)" stroke="#4c5bb5" stroke-width="2.5"/><text x="350" y="354" font-weight="700" fill="#26324f">Servidor de pagos</text><text x="350" y="378" font-size="14" fill="#26324f">Autoriza con Niubiz y confirma con la clave secreta</text></g>
+    <g font-size="17"><rect x="860" y="86" width="250" height="122" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="880" y="116" font-weight="700" fill="#26324f">Supabase</text><text x="880" y="140" font-size="14" fill="#59627a">PostgreSQL · 12 tablas con RLS</text><text x="880" y="162" font-size="14" fill="#59627a">Autenticación (cuentas)</text><text x="880" y="184" font-size="14" fill="#59627a">Pagos: solo con clave secreta</text></g>
+    <g font-size="17"><rect x="860" y="340" width="250" height="88" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="880" y="370" font-weight="700" fill="#26324f">Niubiz</text><text x="880" y="394" font-size="14" fill="#59627a">Formulario de tarjeta</text><text x="880" y="414" font-size="14" fill="#59627a">API de autorización</text></g>
+    <g font-size="17"><rect x="860" y="236" width="250" height="76" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="880" y="264" font-weight="700" fill="#26324f">OpenStreetMap + Maps</text><text x="880" y="288" font-size="14" fill="#59627a">Mapa de cercanos y enlaces</text></g>
+  </svg>
+  <div class="pie"><span>Stack: Next.js 16 · React 19 · TypeScript · Zod 4 · Supabase · Niubiz · Leaflet</span><span>NUBA</span></div>
+</section>
+
+<!-- 6. Recorrido del paciente -->
+<section class="diapo" data-titulo="Recorrido del paciente">
+  <span class="antetitulo">Experiencia del paciente</span>
+  <h2>De la búsqueda a la cita confirmada en seis pasos</h2>
+  <div class="flujo">
+    <div class="tarjeta"><div class="icono">✨</div><h3>1. Portada</h3><p class="apagado">El logo se dibuja y, al bajar, la portada gira y deja paso al buscador.</p></div><span class="flecha">→</span>
+    <div class="tarjeta"><div class="icono">🔎</div><h3>2. Buscar</h3><p class="apagado">Filtros por necesidad, especialidad, ubicación y precio; próximo horario libre.</p></div><span class="flecha">→</span>
+    <div class="tarjeta"><div class="icono">📍</div><h3>3. Cercanos</h3><p class="apagado">Mapa con tu ubicación y centros por distancia; botón de Google Maps.</p></div>
+  </div>
+  <div class="flujo" style="margin-top:14px">
+    <div class="tarjeta"><div class="icono">🗓️</div><h3>4. Horario</h3><p class="apagado">Días de las próximas 2 semanas; precio total y condiciones de cancelación visibles.</p></div><span class="flecha">→</span>
+    <div class="tarjeta"><div class="icono">⏱️</div><h3>5. Reserva y pago</h3><p class="apagado">El horario queda bloqueado 5 minutos; pago con Niubiz. Para sí o un familiar.</p></div><span class="flecha">→</span>
+    <div class="tarjeta"><div class="icono">✅</div><h3>6. Confirmada</h3><p class="apagado">Constancia de pago imprimible en «Mis citas»; cancelación dentro del plazo.</p></div>
+  </div>
+  <p class="nota" style="margin-top:18px">Para emergencias, la app remite al servicio de emergencia o al 106 (SAMU): NUBA solo agenda atención programable.</p>
+  <div class="pie"><span>Cuenta con correo y contraseña · perfil con datos mínimos (Ley 29733)</span><span>NUBA</span></div>
+</section>
+
+<!-- 7. Ciclo de vida de una cita -->
+<section class="diapo" data-titulo="Ciclo de una cita">
+  <span class="antetitulo">Reglas de negocio</span>
+  <h2>Solo un pago aprobado confirma; un pago tardío no desplaza a nadie</h2>
+  <svg viewBox="0 0 1136 470" width="1080" role="img" aria-label="Estados de una cita" font-family="DM Sans, system-ui, sans-serif">
+    <g fill="none" stroke="#8a93ad" stroke-width="2">
+      <path d="M170 48V96" marker-end="url(#fl)"/><path d="M290 140H446" marker-end="url(#fl)"/>
+      <path d="M170 184V298" marker-end="url(#fl)"/><path d="M290 330H520V184" marker-end="url(#fl)"/>
+      <path d="M170 362V420H446" marker-end="url(#fl)"/>
+      <path d="M686 124H746V70H820" marker-end="url(#fl)"/><path d="M686 156H746V210H820" marker-end="url(#fl)"/>
+      <path d="M600 184V330H820" marker-end="url(#fl)"/>
+    </g>
+    <circle cx="170" cy="40" r="8" fill="#8a93ad"/><text x="188" y="45" font-size="15" fill="#59627a">el paciente reserva</text>
+    <g font-size="15" fill="#59627a"><text x="368" y="128" text-anchor="middle">pago aprobado</text><text x="182" y="246">5 min sin pago</text><text x="405" y="318" text-anchor="middle">pago tardío, horario libre</text><text x="308" y="408" text-anchor="middle">pago tardío, horario ocupado</text><text x="710" y="318" text-anchor="middle">se cancela</text></g>
+    <g text-anchor="middle">
+      <rect x="50" y="96" width="240" height="88" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="170" y="134" font-size="18" font-weight="700" fill="#26324f">Pendiente de pago</text><text x="170" y="160" font-size="15" fill="#59627a">horario bloqueado 5 min</text>
+      <rect x="446" y="96" width="240" height="88" rx="12" fill="rgb(76 91 181 / 12%)" stroke="#4c5bb5" stroke-width="2.5"/><text x="566" y="134" font-size="18" font-weight="700" fill="#26324f">Confirmada</text><text x="566" y="160" font-size="15" fill="#26324f">pago validado en servidor</text>
+      <rect x="820" y="30" width="260" height="80" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="950" y="64" font-size="18" font-weight="700" fill="#26324f">Atendida</text><text x="950" y="88" font-size="15" fill="#59627a">genera la comisión</text>
+      <rect x="820" y="170" width="260" height="80" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="950" y="204" font-size="18" font-weight="700" fill="#26324f">No asistió</text><text x="950" y="228" font-size="15" fill="#59627a">regla según convenio</text>
+      <rect x="50" y="298" width="240" height="64" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="170" y="326" font-size="18" font-weight="700" fill="#26324f">Bloqueo vencido</text><text x="170" y="349" font-size="15" fill="#59627a">horario liberado</text>
+      <rect x="820" y="290" width="260" height="80" rx="12" fill="#fff" stroke="#c4cadb" stroke-width="1.5"/><text x="950" y="324" font-size="18" font-weight="700" fill="#26324f">Cancelada</text><text x="950" y="348" font-size="15" fill="#59627a">devolución si estaba pagada</text>
+      <rect x="446" y="386" width="240" height="72" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/><text x="566" y="418" font-size="18" font-weight="700" fill="#26324f">Pago por revisar</text><text x="566" y="442" font-size="15" fill="#26324f">devolver o reprogramar</text>
+    </g>
+  </svg>
+  <div class="pie"><span>Una restricción de PostgreSQL impide que dos citas activas ocupen el mismo horario</span><span>NUBA</span></div>
+</section>
+
+<!-- 8. Pago con Niubiz -->
+<section class="diapo" data-titulo="Pago con Niubiz">
+  <span class="antetitulo">Pagos</span>
+  <h2>El pago con Niubiz se valida en el servidor y nunca cobra dos veces</h2>
+  <div class="rejilla c2" style="gap:28px">
+    <ol class="pasos">
+      <li><span>El paciente pulsa «Pagar»: se crea un intento con un <strong>número de compra</strong> nuevo.</span></li>
+      <li><span>El servidor pide a Niubiz el token de seguridad y el de sesión, con datos antifraude.</span></li>
+      <li><span>Se abre el formulario de Niubiz; <strong>la tarjeta nunca pasa por NUBA</strong>.</span></li>
+      <li><span>Niubiz envía un token de transacción al servidor de NUBA.</span></li>
+      <li><span>El servidor autoriza con el <strong>importe guardado en la base</strong>, no el del navegador.</span></li>
+      <li><span>Aprobado → confirmada · denegado → reintenta · sin respuesta → «verificando».</span></li>
+    </ol>
+    <div>
+      <table>
+        <tr><th>Modo</th><th>Para qué</th><th>Credenciales</th></tr>
+        <tr><td><span class="insignia ambar">simulado</span></td><td>Desarrollo y demos: aprobado, denegado o sin respuesta</td><td>No necesita</td></tr>
+        <tr><td><span class="insignia azul">sandbox</span></td><td>Pruebas reales con Niubiz, sin dinero</td><td>Comercio de prueba</td></tr>
+        <tr><td><span class="insignia verde">producción</span></td><td>Cobros reales</td><td>Afiliación con Niubiz</td></tr>
+      </table>
+      <p class="nota" style="margin-top:14px">Se cambia con una variable (<code>NIUBIZ_ENTORNO</code>), sin tocar código. El modo simulado se bloquea en producción. Una notificación repetida o recargar la página no genera otro cargo.</p>
+    </div>
+  </div>
+  <div class="pie"><span>Botón de pago web de Niubiz · API de seguridad, sesión y autorización</span><span>NUBA</span></div>
+</section>
+
+<!-- 9. Panel del centro -->
+<section class="diapo" data-titulo="Panel del centro">
+  <span class="antetitulo">Para los establecimientos</span>
+  <h2>El centro gestiona su agenda y ve cuánto le corresponde en cada periodo</h2>
+  <div class="rejilla c2" style="gap:28px">
+    <div class="rejilla" style="gap:12px">
+      <div class="tarjeta"><h3>Agenda de 1 o 7 días</h3><p class="apagado">Paciente, documento, teléfono, servicio, profesional y estado del pago.</p></div>
+      <div class="tarjeta"><h3>Atención</h3><p class="apagado">Marca «atendida» o «no asistió» cuando la cita ya empezó.</p></div>
+      <div class="tarjeta"><h3>Cancelación y devoluciones</h3><p class="apagado">Cancela con motivo visible al paciente; el administrador marca la devolución como realizada.</p></div>
+    </div>
+    <div class="tarjeta">
+      <h3>Liquidación del periodo (ejemplo)</h3>
+      <table style="margin-top:10px">
+        <tr><td>Cobrado por NUBA</td><td style="text-align:right"><strong>S/ 600.00</strong></td></tr>
+        <tr><td>Citas atendidas</td><td style="text-align:right">10</td></tr>
+        <tr><td>Comisión NUBA (10 %)</td><td style="text-align:right">S/ 60.00</td></tr>
+        <tr><td>Neto para el centro</td><td style="text-align:right"><strong>S/ 540.00</strong></td></tr>
+        <tr><td>Devoluciones pendientes</td><td style="text-align:right">0</td></tr>
+      </table>
+      <p class="nota" style="margin-top:10px">Cifras ilustrativas. Roles: administrador y recepción; cada acción vuelve a verificar la membresía en la base.</p>
+    </div>
+  </div>
+  <div class="pie"><span>Acceso en /centro/acceso · cuentas habilitadas por NUBA</span><span>NUBA</span></div>
+</section>
+
+<!-- 10. Buscar cercanos y Maps -->
+<section class="diapo" data-titulo="Buscar cercanos">
+  <span class="antetitulo">Ubicación</span>
+  <h2>«Buscar cercanos» ordena los centros por distancia sin enviar tu ubicación</h2>
+  <div class="rejilla c2" style="gap:28px;align-items:start">
+    <svg viewBox="0 0 520 360" width="520" role="img" aria-label="Mapa de ejemplo con centros cercanos" font-family="DM Sans, system-ui, sans-serif">
+      <rect width="520" height="360" rx="14" fill="#eef1e6" stroke="#c4cadb"/>
+      <g stroke="#fff" stroke-width="14" fill="none" stroke-linecap="round"><path d="M-10 120 C 140 140 260 80 540 110"/><path d="M180 -10 C 200 120 170 240 230 380"/><path d="M-10 280 C 160 250 340 300 540 260"/></g>
+      <g stroke="#f4d58d" stroke-width="10" fill="none"><path d="M400 -10 C 380 120 420 240 390 380"/></g>
+      <rect x="300" y="150" width="70" height="50" rx="6" fill="#d7e8c9"/><rect x="60" y="170" width="80" height="60" rx="6" fill="#d7e8c9"/>
+      <circle cx="250" cy="180" r="40" fill="rgb(26 115 232 / 12%)"/><circle cx="250" cy="180" r="10" fill="#1a73e8" stroke="#fff" stroke-width="4"/>
+      <text x="266" y="210" font-size="13" fill="#26324f">Estás aquí</text>
+      <g font-size="14" font-weight="700" text-anchor="middle">
+        <path d="M300 136l-8-12h16z" fill="#f2705e"/><circle cx="300" cy="112" r="16" fill="#f2705e" stroke="#fff" stroke-width="3"/><text x="300" y="117" fill="#fff">1</text>
+        <path d="M150 116l-8-12h16z" fill="#4c5bb5"/><circle cx="150" cy="92" r="16" fill="#4c5bb5" stroke="#fff" stroke-width="3"/><text x="150" y="97" fill="#fff">2</text>
+        <path d="M420 306l-8-12h16z" fill="#4c5bb5"/><circle cx="420" cy="282" r="16" fill="#4c5bb5" stroke="#fff" stroke-width="3"/><text x="420" y="287" fill="#fff">3</text>
+      </g>
+      <text x="14" y="350" font-size="11" fill="#59627a">Ilustración · el mapa real usa OpenStreetMap</text>
+    </svg>
+    <ul class="puntos">
+      <li>Botón <strong>«Buscar cercanos»</strong> en la barra superior.</li>
+      <li>«Usar mi ubicación»: la distancia se calcula <strong>en el navegador</strong>; la ubicación no se guarda.</li>
+      <li>Lista de sedes de la más cercana a la más lejana, con sus servicios y precios.</li>
+      <li>Cada sede tiene su botón de <strong>Google Maps</strong>, que abre el enlace guardado en Supabase (<code>sedes.url_mapa</code>).</li>
+      <li>Coordenadas en <code>sedes.latitud</code> y <code>sedes.longitud</code>; la sede demo apunta al Hospital Regional Manuel Núñez Butrón.</li>
+      <li>Mapa con Leaflet + OpenStreetMap: gratuito y sin clave de API.</li>
+    </ul>
+  </div>
+  <div class="pie"><span>Script: supabase/migracion_ubicacion_sedes.sql</span><span>NUBA</span></div>
+</section>
+
+<!-- 11. Base de datos -->
+<section class="diapo" data-titulo="Base de datos">
+  <span class="antetitulo">Datos</span>
+  <h2>12 tablas en español; el navegador solo lee y todo cambio pasa por funciones</h2>
+  <div class="rejilla c4" style="gap:12px">
+    <div class="tarjeta"><h3>Catálogo</h3><p class="apagado"><code>centros</code> · <code>sedes</code> · <code>especialidades</code> · <code>profesionales</code></p></div>
+    <div class="tarjeta" style="border-color:var(--marca)"><h3>Agenda</h3><p class="apagado"><code>servicios</code> · <code>horarios_servicio</code> · <code>bloqueos_agenda</code></p></div>
+    <div class="tarjeta" style="border-color:var(--marca)"><h3>Operación</h3><p class="apagado"><code>citas</code> · <code>pagos</code> · <code>versiones_disponibilidad</code></p></div>
+    <div class="tarjeta"><h3>Personas</h3><p class="apagado"><code>pacientes</code> · <code>miembros_centro</code> · <code>auth.users</code></p></div>
+  </div>
+  <table style="margin-top:18px">
+    <tr><th>Función</th><th>Quién</th><th>Qué garantiza</th></tr>
+    <tr><td><code>crear_cita</code></td><td>Paciente</td><td>Horario válido y libre, bloqueo de 5 min, precio y comisión congelados, idempotente</td></tr>
+    <tr><td><code>iniciar_pago</code> / <code>registrar_resultado_pago</code></td><td>Paciente / servidor</td><td>Número de compra único; solo la clave secreta confirma; pago tardío resuelto sin desplazar a nadie</td></tr>
+    <tr><td><code>cancelar_cita</code> · <code>registrar_atencion</code></td><td>Paciente o centro</td><td>Plazo de cancelación; devolución pendiente; atención solo de citas iniciadas</td></tr>
+    <tr><td><code>consultar_liquidacion</code></td><td>Centro</td><td>Cobrado, comisión sobre atendidas, neto y devoluciones del periodo</td></tr>
+  </table>
+  <div class="pie"><span>Supabase PostgreSQL · Row Level Security en todas las tablas · esquema: supabase/nuba_esquema_completo.sql</span><span>NUBA</span></div>
+</section>
+
+<!-- 12. Seguridad y privacidad -->
+<section class="diapo" data-titulo="Seguridad y privacidad">
+  <span class="antetitulo">Confianza</span>
+  <h2>La seguridad vive en la base de datos, no solo en la pantalla</h2>
+  <div class="rejilla c3">
+    <div class="tarjeta"><div class="icono">🔐</div><h3>Acceso por fila</h3><p class="apagado">Cada paciente ve solo sus citas y pagos; cada centro solo los suyos, aunque se llame a la API directamente.</p></div>
+    <div class="tarjeta"><div class="icono">💳</div><h3>Pagos protegidos</h3><p class="apagado">Tarjeta en el formulario de Niubiz; NUBA guarda solo la tarjeta enmascarada. Confirmar exige la clave secreta.</p></div>
+    <div class="tarjeta"><div class="icono">🧍</div><h3>Datos mínimos</h3><p class="apagado">Nombres, documento y teléfono. Sin datos clínicos ni campo de síntomas (Ley 29733).</p></div>
+    <div class="tarjeta"><div class="icono">📣</div><h3>Publicidad opcional</h3><p class="apagado">Reservar no autoriza publicidad: es una casilla aparte y desmarcada.</p></div>
+    <div class="tarjeta"><div class="icono">📍</div><h3>Ubicación local</h3><p class="apagado">«Buscar cercanos» calcula distancias en el navegador; la ubicación no se envía.</p></div>
+    <div class="tarjeta"><div class="icono">🚑</div><h3>No es emergencia</h3><p class="apagado">NUBA no interpreta síntomas; para emergencias remite al 106 (SAMU).</p></div>
+  </div>
+  <div class="pie"><span>Fuente: Plan de Negocio NUBA, cap. 5 (Gestión legal)</span><span>NUBA</span></div>
+</section>
+
+<!-- 13. Identidad visual -->
+<section class="diapo" data-titulo="Identidad visual">
+  <span class="antetitulo">Marca</span>
+  <h2>El logo se vectorizó y la app adoptó sus colores</h2>
+  <div class="rejilla c2" style="gap:28px;align-items:center">
+    <div class="tarjeta" style="display:flex;gap:28px;align-items:center;justify-content:center;padding:28px">
+      <svg viewBox="20 20 160 160" width="150" aria-hidden="true"><g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round"><path d="M32.3 75.4A72 72 0 0 1 167.7 75.4" stroke-width="10"/><path d="M167.7 124.6A72 72 0 0 1 32.3 124.6" stroke-width="10"/><path d="M124 120H145A22 22 0 1 0 130 82A30 30 0 0 0 70 82A22 22 0 1 0 55 120H92" stroke-width="10"/><path d="M100 104C88 96 85 85 92 81C96 79 99 82 100 85C101 82 104 79 108 81C115 85 112 96 100 104Q94 110 92 120" stroke-width="8"/></g></svg>
+      <div style="display:grid;gap:10px">
+        <div style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:34px;border-radius:8px;background:#f2705e"></span>Coral #F2705E</div>
+        <div style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:34px;border-radius:8px;background:#b479b4"></span>Violeta #B479B4</div>
+        <div style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:34px;border-radius:8px;background:#5a8fdb"></span>Celeste #5A8FDB</div>
+        <div style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:34px;border-radius:8px;background:#4c5bb5"></span>Índigo #4C5BB5 (acciones)</div>
+        <div style="display:flex;gap:10px;align-items:center"><span style="width:34px;height:34px;border-radius:8px;background:#26324f"></span>Azul marino #26324F (texto)</div>
+      </div>
+    </div>
+    <ul class="puntos">
+      <li>Logo en SVG: anillo, nube y corazón con degradado; palabra «nuba» en trazo redondeado.</li>
+      <li>Disponible como componente, archivo suelto (<code>logo-nuba.svg</code>) e ícono de pestaña.</li>
+      <li><strong>Portada animada:</strong> el logo se dibuja trazo a trazo y, al hacer scroll, la portada se aleja girando mientras el buscador sube encima.</li>
+      <li>Efecto inspirado en «Hero scroll animation» de 21st.dev, recreado sin librerías extra.</li>
+      <li>Modo claro y oscuro; respeta «reducir movimiento»; contraste AA.</li>
+    </ul>
+  </div>
+  <div class="pie"><span>Componentes de UI consultados en 21st.dev mediante su servidor MCP</span><span>NUBA</span></div>
+</section>
+
+<!-- 14. Calidad -->
+<section class="diapo" data-titulo="Calidad y pruebas">
+  <span class="antetitulo">Calidad</span>
+  <h2>30 pruebas automáticas cubren reglas, pagos, acceso y ubicación</h2>
+  <div class="rejilla" style="gap:28px;grid-template-columns:1.35fr 1fr">
+    <table>
+      <tr><th>Área</th><th style="text-align:right">Pruebas</th><th>Qué verifica</th></tr>
+      <tr><td>Base de datos (PostgreSQL en memoria)</td><td style="text-align:right">10</td><td>Bloqueo, doble reserva, pago tardío, cancelación, comisión, migración de ubicación</td></tr>
+      <tr><td>Niubiz</td><td style="text-align:right">7</td><td>Cabeceras, importe, antifraude, aprobado, denegado, sin respuesta, modo simulado</td></tr>
+      <tr><td>Acceso</td><td style="text-align:right">6</td><td>Inicio de sesión, registro, redirecciones seguras</td></tr>
+      <tr><td>Buscar cercanos</td><td style="text-align:right">4</td><td>Distancias reales, orden, sedes sin coordenadas</td></tr>
+      <tr><td>Origen de peticiones</td><td style="text-align:right">3</td><td>Rechazo de peticiones de otros sitios</td></tr>
+    </table>
+    <div>
+      <h3>Además</h3>
+      <ul class="puntos">
+        <li>Comprobación de tipos y compilación de producción en cada cambio.</li>
+        <li>Revisión en navegador: portada, buscador, pago simulado, mapa de cercanos.</li>
+        <li>El esquema consolidado se comparó contra las 10 migraciones originales: idénticos.</li>
+      </ul>
+      <h3 style="margin-top:16px">Errores encontrados y corregidos</h3>
+      <ul class="puntos">
+        <li>«Mis citas» no cargaba (relación inexistente en la consulta).</li>
+        <li>Una regla de coordenadas aceptaba sedes con un solo valor.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="pie"><span>Vitest · PGlite · TypeScript</span><span>NUBA</span></div>
+</section>
+
+<!-- 15. Estado actual -->
+<section class="diapo" data-titulo="Estado actual">
+  <span class="antetitulo">Dónde estamos</span>
+  <h2>La fase uno funciona en local; falta probar el pago real y cumplir lo legal</h2>
+  <table>
+    <tr><th>Área</th><th>Estado</th><th>Detalle</th></tr>
+    <tr><td>Base de datos en Supabase</td><td><span class="insignia verde">Aplicada</span></td><td>Centro de prueba visible y citas creadas desde la web</td></tr>
+    <tr><td>Reserva, cancelación, panel, liquidación</td><td><span class="insignia verde">Funciona</span></td><td>Verificado con pruebas y en el navegador</td></tr>
+    <tr><td>Buscar cercanos y botón de Maps</td><td><span class="insignia ambar">Falta un script</span></td><td>Ejecutar <code>migracion_ubicacion_sedes.sql</code> para cargar enlace y coordenadas</td></tr>
+    <tr><td>Pago de punta a punta</td><td><span class="insignia ambar">Falta configurar</span></td><td>Clave secreta de Supabase en el servidor; luego modo simulado o sandbox</td></tr>
+    <tr><td>Sandbox real de Niubiz</td><td><span class="insignia ambar">Sin probar</span></td><td>Faltan credenciales de prueba en el entorno</td></tr>
+    <tr><td>Producción</td><td><span class="insignia gris">Pendiente</span></td><td>Sin hosting, dominio ni afiliación con Niubiz</td></tr>
+  </table>
+  <div class="pie"><span>Código en GitHub: Fernando27Menendez/NUBA-MEDICS</span><span>NUBA</span></div>
+</section>
+
+<!-- 16. Próximos pasos -->
+<section class="diapo" data-titulo="Próximos pasos">
+  <span class="antetitulo">Hoja de ruta</span>
+  <h2>Antes de abrir al público faltan tres requisitos obligatorios</h2>
+  <div class="rejilla c3">
+    <div class="tarjeta" style="border-color:#9f1239"><span class="insignia rojo">Obligatorio</span><h3 style="margin-top:10px">Antes del piloto</h3><ul class="puntos" style="font-size:16px"><li>Probar el pago completo en sandbox</li><li>Libro de Reclamaciones virtual (Indecopi)</li><li>Términos de uso y política de privacidad</li></ul></div>
+    <div class="tarjeta" style="border-color:#d97706"><span class="insignia ambar">Alta</span><h3 style="margin-top:10px">Para operar</h3><ul class="puntos" style="font-size:16px"><li>Anulación automática en Niubiz</li><li>Consulta de pagos «verificando»</li><li>Editar servicios y horarios desde el panel</li><li>Hosting, dominio y respaldos</li></ul></div>
+    <div class="tarjeta"><span class="insignia azul">Después</span><h3 style="margin-top:10px">Para crecer</h3><ul class="puntos" style="font-size:16px"><li>Recordatorios por correo o WhatsApp</li><li>Cobertura de seguros por centro</li><li>Pruebas de reservas concurrentes</li><li>Tienda del establecimiento (fase dos)</li></ul></div>
+  </div>
+  <div class="tarjeta" style="margin-top:20px"><p><strong>Piloto propuesto por el plan:</strong> 3 centros durante 4 a 6 semanas. Para continuar: 2 de 3 centros con agenda fiable, 95 % de pagos aprobados con cita confirmada y 75 % de citas confirmadas atendidas.</p></div>
+  <div class="pie"><span>Fuente: Plan de Negocio NUBA, caps. 2.2 y 3.8</span><span>NUBA</span></div>
+</section>
+
+<!-- 17. Cierre -->
+<section class="diapo portada" data-titulo="Cierre">
+  <svg viewBox="20 20 160 160" width="120" aria-hidden="true"><g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round"><path class="trazo" pathLength="1" d="M32.3 75.4A72 72 0 0 1 167.7 75.4" stroke-width="10"/><path class="trazo" pathLength="1" d="M167.7 124.6A72 72 0 0 1 32.3 124.6" stroke-width="10"/><path class="trazo t2" pathLength="1" d="M124 120H145A22 22 0 1 0 130 82A30 30 0 0 0 70 82A22 22 0 1 0 55 120H92" stroke-width="10"/><path class="trazo t3" pathLength="1" d="M100 104C88 96 85 85 92 81C96 79 99 82 100 85C101 82 104 79 108 81C115 85 112 96 100 104Q94 110 92 120" stroke-width="8"/></g></svg>
+  <h1 style="font-size:48px">Gracias</h1>
+  <p class="apagado" style="font-size:20px">NUBA · salud &amp; bienestar</p>
+  <div class="tarjeta" style="margin-top:22px;text-align:left;max-width:720px">
+    <h3>Equipo promotor</h3>
+    <p class="apagado">Menendez Copari Fernando Manuel · Apaza Sucapuca Daniel Eliezer · Quispe Malma Francesco Adriano · Follano Mamani Marco Andrés · Vargas Mollocondo Meikol</p>
+    <p class="nota" style="margin-top:8px">Universidad Nacional del Altiplano · Formación de Empresas de Base Tecnológica · 2025-II</p>
+  </div>
+</section>
+
+</div></div>
+
+<div id="barra"></div>
+<div id="controles">
+  <span id="contador">1 / 1</span>
+  <button id="anterior" aria-label="Diapositiva anterior">‹</button>
+  <button id="siguiente" aria-label="Diapositiva siguiente">›</button>
+  <button id="pantalla" aria-label="Pantalla completa">⛶</button>
+</div>
+
+<script>
+  (function () {
+    var diapos = Array.prototype.slice.call(document.querySelectorAll('.diapo'));
+    var lienzo = document.getElementById('lienzo');
+    var actual = 0;
+    function escalar() {
+      var s = Math.min(window.innerWidth / 1300, window.innerHeight / 740);
+      lienzo.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    }
+    function ir(n) {
+      actual = Math.max(0, Math.min(diapos.length - 1, n));
+      diapos.forEach(function (d, i) { d.classList.toggle('activa', i === actual); d.setAttribute('aria-hidden', i !== actual); });
+      document.getElementById('contador').textContent = (actual + 1) + ' / ' + diapos.length;
+      document.getElementById('barra').style.width = ((actual + 1) / diapos.length * 100) + '%';
+      document.title = 'NUBA · ' + diapos[actual].getAttribute('data-titulo');
+      if (location.hash !== '#' + (actual + 1)) history.replaceState(null, '', '#' + (actual + 1));
+    }
+    document.addEventListener('keydown', function (e) {
+      if (['ArrowRight', 'PageDown', ' ', 'Enter'].indexOf(e.key) >= 0) { e.preventDefault(); ir(actual + 1); }
+      else if (['ArrowLeft', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) { e.preventDefault(); ir(actual - 1); }
+      else if (e.key === 'Home') ir(0);
+      else if (e.key === 'End') ir(diapos.length - 1);
+      else if (e.key === 'f' || e.key === 'F') pantalla();
+    });
+    document.getElementById('anterior').onclick = function () { ir(actual - 1); };
+    document.getElementById('siguiente').onclick = function () { ir(actual + 1); };
+    document.getElementById('escenario').addEventListener('click', function (e) {
+      if (e.target.closest('a, button')) return;
+      ir(e.clientX < window.innerWidth / 3 ? actual - 1 : actual + 1);
+    });
+    function pantalla() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+      else document.exitFullscreen && document.exitFullscreen();
+    }
+    document.getElementById('pantalla').onclick = pantalla;
+    window.addEventListener('resize', escalar);
+    escalar();
+    ir((parseInt(location.hash.slice(1), 10) || 1) - 1);
+  })();
+</script>
+</body>
+</html>
